@@ -19,7 +19,6 @@
 #include <QStyleOption>
 #include <QMenu>
 #include <QWidgetAction>
-using namespace promise;
 
 
 static nlohmann::json roiToJson(const anypro::any &variant) {
@@ -146,7 +145,7 @@ Roi::Roi(const std::string &roiType, Roi::RoiCategory roiCategory)
     , roiCategory_(roiCategory)
     , widget_()
     , cfgTable_(VariantMap::newInstance(LOC))
-    //, boundVariables_(VStrSet::newInstance(LOC)) 
+    //, boundVariables_(VStrSet::newInstance(LOC))
 {
     this->color_ = QColor();
     this->text_ = QObject::tr("ROI").toStdString();
@@ -168,7 +167,7 @@ Roi::~Roi() {
 // 层工具的类名字
 std::string Roi::toolClassName() const {
     auto rois0 = this->roi0_.lock();
-    
+
     if (!rois0) {
         LOG_WARN("roi = {}, uuid = {}", this, uuid_);
     }
@@ -380,7 +379,7 @@ std::vector<std::shared_ptr<Attitude>> Roi::getAttitudes() const {
         }
     }
 
-    //LOG_DEBUG("attitudeList.size() = {}", attitudeList.size());    
+    //LOG_DEBUG("attitudeList.size() = {}", attitudeList.size());
 
     if (attitudeList.size() == 0) {
         attitudeList.push_back(std::make_shared<Attitude>());
@@ -447,7 +446,7 @@ cv::RotatedRect Roi::minAreaRect() const {
     return cv::RotatedRect{};
 }
 
-// 获取roi区域的图像（超出图像范围的部分，使用patchBgra填充）  
+// 获取roi区域的图像（超出图像范围的部分，使用patchBgra填充）
 std::pair<cv::Mat, cv::RotatedRect> Roi::roiImage(const cv::Mat &inputImage, const cv::Scalar &patchBgra, bool tryInPlace, bool isMarginTransparent) const {
     (void)isMarginTransparent;
     const cv::RotatedRect &rect = minAreaRect();
@@ -461,7 +460,7 @@ std::pair<cv::Mat, cv::RotatedRect> Roi::roiImage(const cv::Mat &inputImage, con
     return cropped;
 }
 
-// 获取姿态  
+// 获取姿态
 Attitude Roi::getAttitude() const {
     Attitude ret;
     ret.score_ = 0;
@@ -554,7 +553,7 @@ RoiGroup::RoiGroup(const RoiGroup &right)
     if(right.impl_)
         impl_->roiIndexes_ = right.impl_->roiIndexes_;
 }
-    
+
 RoiGroup::RoiGroup(RoiGroup &&right)
     : rois_(std::move(right.rois_))
     , attitude_(std::move(right.attitude_))
@@ -576,7 +575,7 @@ RoiGroup &RoiGroup::operator=(const RoiGroup &right) {
 
 ///< 获取分组的姿态id（格式为: "nid,A,B,C"，nid为数字的标签序号，A,B,C为所有命中的标签）
 std::string RoiGroup::getAttitudeId(size_t groupIndex) const {
-    // 格式 "nid,A,B,C" 
+    // 格式 "nid,A,B,C"
     // 其中nid为数字的标签序号，A,B,C为所有命中的标签
     std::string nid = fmt::format("{}", groupIndex);
 

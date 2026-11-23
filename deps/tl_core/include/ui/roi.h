@@ -83,20 +83,21 @@ public:
 
     // 新建层对象
     static std::shared_ptr<UiRoi> newInstanceBy(const std::shared_ptr<LayerManager> &layerManager,
-                                              const RoiFactory &roiFactory,
+                                                const RoiFactory &roiFactory,
+                                                const std::shared_ptr<LayerTool> &roi,
+                                                const std::string &layerName,
+                                                bool isRefRoi,
+                                                bool isReadonly);
+    static std::shared_ptr<UiRoi> newInstance(const std::shared_ptr<LayerManager> &layerManager,
+                                              const std::string &roiType,
                                               const std::shared_ptr<LayerTool> &roi,
                                               const std::string &layerName,
                                               bool isRefRoi,
                                               bool isReadonly);
-    static std::shared_ptr<UiRoi> newInstance(const std::shared_ptr<LayerManager> &layerManager,
-                                            const std::string &roiType,
-                                            const std::shared_ptr<LayerTool> &roi,
-                                            const std::string &layerName,
-                                            bool isRefRoi,
-                                            bool isReadonly);
 
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override;
     virtual promise::Promise runModifyText(const QPointF &mousePos);
+
     std::shared_ptr<Roi> getData() const;
 
     std::string               roiType_;    // roi类型

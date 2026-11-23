@@ -17,7 +17,7 @@
 #include <QKeyEvent>
 #include <QStyleOption>
 #include <QMenu>
-using namespace promise;
+
 
 AP_REGISTRATION{
     anypro::registration::class_<RoiFreeDraw>()
@@ -44,7 +44,7 @@ public:
     void setPoint(size_t offset, const QPointF &point, bool isTriggerEvent);
 
     double calculateAngle(const cv::Point2f& line1Start, const cv::Point2f& line1End, const cv::Point2f& line2Start, const cv::Point2f& line2End);
-    
+
     // 旋转多边形
     std::vector<cv::Point2f> rotatePolygon(const std::vector<cv::Point2f>& polygon, const cv::Point2f& center, float angleDeg);
     void rotatePolygon(const std::vector<cv::Point2f>& polygon, const cv::Point2f& center, float angleDeg, std::vector<QPointF> &dstpolygon);
@@ -112,7 +112,7 @@ std::pair<cv::Mat, cv::RotatedRect> RoiFreeDraw::roiImage(const cv::Mat &inputIm
         rect,
         true,
         patchBgra,
-        (tryInPlace || isMarginTransparent) // 补充边界透明时，一定可以先在原图上构建而不影响原图  
+        (tryInPlace || isMarginTransparent) // 补充边界透明时，一定可以先在原图上构建而不影响原图
     );
 
     if (cropped.empty() || !isMarginTransparent)
@@ -127,8 +127,8 @@ std::pair<cv::Mat, cv::RotatedRect> RoiFreeDraw::roiImage(const cv::Mat &inputIm
 
     cv::Mat transparentImage(cropped.size(), CV_8UC4, cv::Scalar(0, 0, 0, 0));
 
-    // 在透明图像上绘制圆  
-    cv::Scalar color(255, 255, 255, 255); // 填充颜色，白色  
+    // 在透明图像上绘制圆
+    cv::Scalar color(255, 255, 255, 255); // 填充颜色，白色
     std::vector<cv::Point> ipoints{ points.begin(), points.end() };
     cv::fillPoly(transparentImage, ipoints, color);
 
@@ -143,7 +143,7 @@ std::pair<cv::Mat, cv::RotatedRect> RoiFreeDraw::roiImage(const cv::Mat &inputIm
     return { bitWised, rotatedRect };
 }
 
-// 获取姿态  
+// 获取姿态
 Attitude RoiFreeDraw::getAttitude() const {
     Attitude ret;
     ret.score_ = 0;
@@ -336,7 +336,7 @@ void RoiFreeDraw::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool is
                 }
             }
         }
-        
+
 
         QPen penText(color);
         qp.setPen(penText);
@@ -416,7 +416,7 @@ static std::shared_ptr<Roi> insureRoi(const std::string &roiType, const std::sha
             throw std::invalid_argument(fmt::format("roiType not match  = {}, {}", roiType, roi->roiType_));
         return roi;
     }
-    
+
     auto data = std::make_shared<RoiFreeDraw>(roiType);
     return data;
 }
@@ -428,7 +428,7 @@ UiRoiFreeDraw::UiRoiFreeDraw(const std::string &roiType, const std::shared_ptr<R
     // 自由绘制格式不需要中心点和旋转
 
     auto updateWidget = [=](BindingData::EventType eventType, const boost::any &eventValue, const boost::any &src) {
-        // 不管 points_ 为何种事件，都转弯编辑事件上报  
+        // 不管 points_ 为何种事件，都转弯编辑事件上报
         eventType = BindingData::kEdit;
         (void)eventValue;
         impl_->data_->triggerEvent(eventType, boost::any(), (src.empty() ? impl_->data_->triggerSource() : src));
@@ -558,7 +558,7 @@ bool UiRoiFreeDraw::Impl::isOnCorner(const QPointF &pos, size_t *cornerIndex) co
 
 bool UiRoiFreeDraw::Impl::isOnBorder(const QPointF & pos, size_t *startIndex, size_t *endIndex) const {
     const auto &data = this->data_;
-    
+
     int size = (int)data->points_.size();
     if (this->isPolyline_) --size; // 不封闭区间，最后一个点不检测
 
@@ -611,7 +611,7 @@ promise::Promise UiRoiFreeDraw::runInitialize() {
     layerManager->setFocusedLayerTool(this);
 
     // 等待左键点击
-    return pendingTask_ = doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return pendingTask_ = promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 鼠标移动，根据位置设置鼠标形状
         auto onMoving = [=](QEvent *event) {
             // 设定移动中的顶点
@@ -638,7 +638,7 @@ promise::Promise UiRoiFreeDraw::runInitialize() {
         // 以上几个事件只处理其中任一个
         raceAndReject2nd(loop, { waitHoverMove, waitMouseMove, waitMouseButtonPress });
     })
-    
+
     // 判断鼠标事件类型
     .then(PM_LOC, [=](QMouseEvent *mouseEvent) {
         if (mouseEvent->buttons().testFlag(Qt::LeftButton)) {
@@ -665,7 +665,7 @@ promise::Promise UiRoiFreeDraw::runInitialize() {
             std::make_shared<std::shared_ptr<std::chrono::steady_clock::time_point>>();
         const int DOUBLE_CLICK_TIME_MS = 500;
 
-        return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
             // 鼠标移动，根据位置设置鼠标形状
             auto onMoving = [=](QEvent *event) {
                 const QPointF &pos = widgetToImage(getMousePos(event));
@@ -782,11 +782,11 @@ promise::Promise UiRoiFreeDraw::runInitialize() {
 }
 
 // 绘制完可编辑状态
-Promise UiRoiFreeDraw::runEdit() {
+promise::Promise UiRoiFreeDraw::runEdit() {
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
-        : doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 鼠标移动，根据位置设置鼠标形状
         auto onMoving = [=](QEvent *event) {
             const QPointF &pos = widgetToImage(getMousePos(event));
@@ -866,13 +866,13 @@ Promise UiRoiFreeDraw::runEdit() {
 }
 
 
-Promise UiRoiFreeDraw::runCornerContextMenu(const QPointF &mousePos, size_t cornerIndex) {
+promise::Promise UiRoiFreeDraw::runCornerContextMenu(const QPointF &mousePos, size_t cornerIndex) {
     (void)mousePos;
     return runContextMenu(mousePos, [=](QMenu *menu, const FnAddMenu &addMenu) {
         menu->addSeparator();
         QAction *actionDelete = menu->addAction(QIcon(QPixmap(":/icons/remove_point.png")), tr("Delete the point"));
         addMenu(actionDelete, [=] {
-            return newPromise(PM_LOC, [=](Defer defer) {
+            return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 erasePoint(cornerIndex);
                 std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                 if(layerManager)
@@ -884,13 +884,13 @@ Promise UiRoiFreeDraw::runCornerContextMenu(const QPointF &mousePos, size_t corn
 }
 
 
-Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, size_t startIndex, size_t endIndex) {
+promise::Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, size_t startIndex, size_t endIndex) {
     (void)startIndex;
     return runContextMenu(mousePos, [=](QMenu *menu, const FnAddMenu &addMenu) {
         menu->addSeparator();
         QAction *actionAdd = menu->addAction(QIcon(QPixmap(":/icons/add_point.png")), tr("Add a point"));
         addMenu(actionAdd, [=] {
-            return newPromise(PM_LOC, [=](Defer defer) {
+            return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 QPointF pos = widgetToImage(mousePos);
                 insertPoint(endIndex, pos);
                 std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
@@ -914,7 +914,7 @@ Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, size_t star
 
         QAction* actionAdd2 = menu->addAction(iconC, rotateFlag);
         addMenu(actionAdd2, [=] {
-            return newPromise(PM_LOC, [=](Defer defer) {
+            return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 QPointF pos = widgetToImage(mousePos);
                 if (impl_->moveType_ == 0) {
                     impl_->moveType_ = 1;
@@ -932,14 +932,14 @@ Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, size_t star
     });
 }
 
-Promise UiRoiFreeDraw::runMove(const QPointF &mousePos) {
+promise::Promise UiRoiFreeDraw::runMove(const QPointF &mousePos) {
     // 旋转状态
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     //const std::shared_ptr<Attitude> &attitude = impl_->data_->getAttitude0();
     VList<cv::Point2f> oldPoints = impl_->data_->points_;
 
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(Qt::SizeAllCursor);
 
@@ -1000,14 +1000,14 @@ Promise UiRoiFreeDraw::runMove(const QPointF &mousePos) {
 }
 
 
-Promise UiRoiFreeDraw::runResize(const QPointF &mousePos, size_t cornerIndex) {
+promise::Promise UiRoiFreeDraw::runResize(const QPointF &mousePos, size_t cornerIndex) {
     // 尺寸拉伸状态
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     //const std::shared_ptr<Attitude> &attitude = impl_->data_->getAttitude0();
     //cv::Point2f oldCorner = cvAddAttitude(impl_->data_->points_[cornerIndex], *attitude);
     cv::Point2f oldCorner = impl_->data_->points_[cornerIndex];
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(Qt::ClosedHandCursor);
 
@@ -1154,4 +1154,3 @@ void UiRoiFreeDraw::setPoint(size_t offset, const QPointF &point) {
     auto onScopeExit = this->data_->scopedTriggerSource(Widget::kFromConfigRois);
     impl_->setPoint(offset, point, true);
 }
-

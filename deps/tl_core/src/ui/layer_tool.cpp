@@ -5,16 +5,16 @@
 #include "ui/image_controller.h"
 #include <QMenu>
 #include <QColorDialog>
-using namespace promise;
+
 
 Q_DECLARE_METATYPE(QExTimerHandler)
 
-LayerTool::LayerTool() 
+LayerTool::LayerTool()
     : BindingData(LOC)
     , zIndex_(0)
     , isFirstInArray_(true)
     , isInitialized_(false)
-    , isRef_(false) 
+    , isRef_(false)
     , color_(QColor()) {
 }
 
@@ -355,7 +355,7 @@ QColor UiLayerTool::allocateColor(const QColor &color, int index) {
 }
 
 
-Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
+promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
     // 新建颜色选择对话框
     QColorDialog *colorDialog = new QColorDialog(this->widget());
 
@@ -411,7 +411,7 @@ Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
     return promise::resolve(PM_LOC);
 }
 
-Promise UiLayerTool::runDispText(const QStringList& texts) {
+promise::Promise UiLayerTool::runDispText(const QStringList& texts) {
     QMessageBox *messageBox = new QMessageBox(this->widget());
     messageBox->setText(texts.join("\n"));
     messageBox->setStandardButtons(QMessageBox::Ok);
@@ -431,7 +431,7 @@ void UiLayerTool::setAutoColor(int index) {
     colorProperty = QColor();
 }
 
-Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
+promise::Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
     // 这是一个workaround，不明原因导致图像区域的鼠标没法设定
     // 经验证需要鼠标移动到其他QWidget，再移回来，才能重新设定鼠标形状
     // 因此，创建一个覆盖层透明窗口，接收移动事件
@@ -450,7 +450,7 @@ Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
             maskWidget->deleteLater();
         }
     };
-    auto onFail = [=](const pm_any &arg) {
+    auto onFail = [=](const promise::pm_any &arg) {
         if (!*isDeleted) {
             *isDeleted = true;
             maskWidget->deleteLater();
@@ -458,9 +458,9 @@ Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
         if (!*isSuccess)
             throw arg;
     };
-    auto waitMouseMove = waitEvent(maskWidget, QEvent::MouseMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
-    auto waitHoverMove = waitEvent(maskWidget, QEvent::HoverMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
-    return raceAndReject(PM_LOC, { waitMouseMove, waitMouseMove });
+    auto waitMouseMove = promise::waitEvent(maskWidget, QEvent::MouseMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
+    auto waitHoverMove = promise::waitEvent(maskWidget, QEvent::HoverMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
+    return promise::raceAndReject(PM_LOC, { waitMouseMove, waitMouseMove });
 }
 
 QWidget *UiLayerTool::widget() const {

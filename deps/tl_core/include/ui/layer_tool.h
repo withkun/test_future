@@ -7,7 +7,6 @@
 #include "utils/data_bind.h"
 #include "types/vset.h"
 #include "types/image.h"
-#include <future>
 #include <typeindex>
 #define _USE_MATH_DEFINES
 #include <math.h>
@@ -85,17 +84,8 @@ public:
     QColor allocateColor(const QColor &color, int index = 0);
 
     // 运行状态机
-    //virtual promise::Promise runInitialize() = 0; // 初始绘制状态
-    //virtual promise::Promise runEdit() = 0;       // 绘制完可修改编辑状态
-
-    virtual std::future<int> runInitialize() = 0;   // 初始绘制状态
-    virtual std::future<int> runEdit() = 0;         // 绘制完可修改编辑状态
-
-    virtual std::future<int> runMove(const QPointF &mousePos) = 0;    // 移动状态
-    virtual std::future<int> runResize(const QPointF &mousePos, size_t cornerIndex) = 0;    // 尺寸拉伸状态
-    virtual std::future<int> runCornerContextMenu(const QPointF &mousePos, size_t cornerIndex) = 0;    // 点击连接点弹出菜单处理
-    virtual std::future<int> runBorderContextMenu(const QPointF &mousePos, size_t startIndex, size_t endIndex) = 0;    // 点击边框弹出菜单处理
-
+    virtual promise::Promise runInitialize() = 0; // 初始绘制状态
+    virtual promise::Promise runEdit() = 0;       // 绘制完可修改编辑状态
     // 默认的右键菜单
     using FnAddMenu = std::function<void(QAction *, const std::function<promise::Promise()> &)>;
     virtual promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) = 0; // 进入右键菜单

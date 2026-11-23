@@ -21,7 +21,6 @@
 #include <QMainWindow>
 #include <QStatusBar>
 
-using namespace promise;
 
 AP_REGISTRATION{
     anypro::registration::class_<RoiRectangle>()
@@ -126,7 +125,7 @@ RoiRectangle::RoiRectangle(const std::string &roiType)
     color_ = QColor();
 }
 
-RoiRectangle::RoiRectangle(const RoiRectangle &right) 
+RoiRectangle::RoiRectangle(const RoiRectangle &right)
     : Roi(right) {
     roiInitTable(this);
     this->center_ = right.center_;
@@ -144,7 +143,7 @@ std::pair<cv::Mat, cv::RotatedRect> RoiRectangle::roiImage(const cv::Mat &inputI
     return Roi::roiImage(inputImage, patchBgra, tryInPlace, isMarginTransparent);
 }
 
-// 获取姿态  
+// 获取姿态
 Attitude RoiRectangle::getAttitude() const {
     Attitude ret;
     ret.score_ = 0;
@@ -246,7 +245,7 @@ void RoiRectangle::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool i
     qreal lightness = color.lightnessF();
     lightness = lightness + (1 - lightness) * 0.5;
     color1.setHslF(color.hslHueF(), color.hslSaturationF(), lightness, color.alphaF());
-    
+
     QPen pen1;
     uiRoi.setPenStyle(&pen1, color1, ROI_LINE_WIDTH);
     pen1.setStyle(Qt::PenStyle::DotLine);
@@ -288,7 +287,7 @@ void RoiRectangle::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool i
 
 
         if (count % 2 == 0) {
-            // 偶数  
+            // 偶数
             for (int i = 0; i < count / 2; ++i) {
                 double x0 = center.x() - i * SCAN_LINE_INTERVAL - (SCAN_LINE_INTERVAL / 2.0);
                 uiRoi.drawArrow(qp, { x0, y0 }, { x0, y1 }, color2);
@@ -297,7 +296,7 @@ void RoiRectangle::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool i
             }
         }
         else {
-            // 奇数  
+            // 奇数
             double x = center.x();
             uiRoi.drawArrow(qp, { x, y0 }, { x, y1 }, color2);
             for (int i = 0; i < count / 2; ++i) {
@@ -529,7 +528,7 @@ bool UiRoiRectangle::Impl::isOnHotSpot_text(const QPointF &pos) const {
 
     const auto &data = this->data_;
     // 注意 textRect_ 相对于窗口的旋转后的坐标
-    
+
     // 相对于窗口摆正后的坐标
     QPointF textPos = qRotatedCoordinate(QPointF(0, 0), this->textRect_->topLeft(), data->radian_);
     // 相对于原图摆正后的坐标
@@ -572,7 +571,7 @@ bool UiRoiRectangle::Impl::isOnBorder(const QPointF &pos, Qt::WindowFrameSection
                          data->center_->y - data->size_->height / 2 + halfBorder,
                          std::max(data->size_->width - halfBorder * 2, 0.),
                          std::max(data->size_->height - halfBorder * 2, 0.) };
-	
+
     bool inBigRect = bigRect.contains(pos);
     bool inSmallRect = smallRect.contains(pos);
     bool matched = (inBigRect && !inSmallRect);
@@ -634,7 +633,7 @@ void UiRoiRectangle::Impl::showPosition() {
     thiz_->showStatusMessage(QString::fromStdString(text), 3000);
 }
 
-Promise UiRoiRectangle::runInitialize() {
+promise::Promise UiRoiRectangle::runInitialize() {
     PTD;
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
@@ -647,7 +646,7 @@ Promise UiRoiRectangle::runInitialize() {
 
     // 等待左键点击
     layerManager->setFocusedLayerTool(this);
-    return pendingTask_ = doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return pendingTask_ = promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         PTD;
 
         // 鼠标移动，根据位置设置鼠标形状
@@ -684,7 +683,7 @@ Promise UiRoiRectangle::runInitialize() {
         // 以上几个事件只处理其中任一个
         raceAndReject2nd(loop, { waitHoverMove, waitMouseMove, waitMouseButtonPress });
     })
-    
+
     // 判断鼠标事件类型
     .then(PM_LOC, [=](QMouseEvent *mouseEvent) {
         PTD;
@@ -714,7 +713,7 @@ Promise UiRoiRectangle::runInitialize() {
         // 设定鼠标独占状态
         layerManager->setFocusedLayerTool(this);
 
-        return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
             PTD;
             // 鼠标移动，根据位置设置鼠标形状
             auto onMoving = [=](QEvent *event) {
@@ -800,11 +799,11 @@ Promise UiRoiRectangle::runInitialize() {
     });
 }
 
-Promise UiRoiRectangle::runEdit() {
+promise::Promise UiRoiRectangle::runEdit() {
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
-        : doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         PTD;
         // 鼠标移动，根据位置设置鼠标形状
         auto onMoving = [=](QEvent *event) {
@@ -893,10 +892,10 @@ Promise UiRoiRectangle::runEdit() {
     });
 }
 
-Promise UiRoiRectangle::runRotate() {
+promise::Promise UiRoiRectangle::runRotate() {
     // 旋转状态
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(Qt::ClosedHandCursor);
 
@@ -918,7 +917,7 @@ Promise UiRoiRectangle::runRotate() {
 
             // 转换为不含姿态调整的位置
             //impl_->data_->imageToAttitude(data, attitude.get());
-            // 
+            //
             //QPointF pos = qRotatedCoordinate(data->center_, mouseEvent->pos(), -data->radian_);
             layerManager->notifyMove(this);
             impl_->showPosition();
@@ -943,10 +942,10 @@ Promise UiRoiRectangle::runRotate() {
     });
 }
 
-Promise UiRoiRectangle::runMove() {
+promise::Promise UiRoiRectangle::runMove() {
     // 移动状态
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         PTD;
         this->widget()->grabMouse(Qt::SizeAllCursor);
@@ -991,7 +990,7 @@ Promise UiRoiRectangle::runMove() {
     });
 }
 
-Promise UiRoiRectangle::runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection) {
+promise::Promise UiRoiRectangle::runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection) {
     // 尺寸拉伸状态
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
@@ -1004,7 +1003,7 @@ Promise UiRoiRectangle::runResize(Qt::WindowFrameSection edge, const Qt::CursorS
     auto bottom = std::make_shared<double>(center.y() + data->size_->height / 2);
 
     PTD;
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         PTD;
 
         // 获取姿态调整后的位置
@@ -1112,7 +1111,7 @@ Promise UiRoiRectangle::runResize(Qt::WindowFrameSection edge, const Qt::CursorS
 
 
 // 右键菜单
-Promise UiRoiRectangle::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
+promise::Promise UiRoiRectangle::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
     return UiRoi::runContextMenu(mousePos, [=](QMenu *menu, const FnAddMenu &addMenu) {
 
         QAction *actionScanLine = menu->addAction(
@@ -1122,7 +1121,7 @@ Promise UiRoiRectangle::runContextMenu(const QPointF &mousePos, const std::funct
         actionScanLine->setCheckable(true);
         actionScanLine->setChecked(impl_->data_->useScanLine_);
         addMenu(actionScanLine, [=] {
-            return newPromise(PM_LOC, [=](Defer defer) {
+            return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 auto onScopeExit = impl_->data_->scopedTriggerSource(Widget::kFromConfigRois);
                 impl_->data_->useScanLine_ = !impl_->data_->useScanLine_;
                 defer.resolve(PM_LOC);

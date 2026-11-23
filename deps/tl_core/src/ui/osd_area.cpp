@@ -23,7 +23,7 @@
 #include <QWidgetAction>
 
 #define MAX_OSD_ARRAY_CHECK_SIZE 10
-using namespace promise;
+
 
 static nlohmann::json osdToJson(const anypro::any &variant) {
     Osd *value = anypro::rawCastPointer<Osd>(variant);
@@ -231,7 +231,7 @@ std::shared_ptr<Osd> Osd::convertFrom(const anypro::any &from) {
             return ret;
         }
     }
- 
+
     return nullptr;
 }
 
@@ -316,7 +316,7 @@ static void appendOsd(bool &isFirst, VMap<std::shared_ptr<Osd>> &osdsEx, const s
     }
     // 处理映射类型
     else if (varOp != nullptr && varOp->toVarMap) {
-        // 如果前10个元素，均没有可视变量，就不再探索了  
+        // 如果前10个元素，均没有可视变量，就不再探索了
         const std::map<std::string, anypro::any> &map = varOp->toVarMap(visiableObject);
         bool isFirst2 = true;
         size_t osdExCount = osdsEx.size();

@@ -6,7 +6,6 @@
 #include <QMainWindow>
 #include "ui/widget_dialog.h"
 
-using namespace promise;
 
 #define PM_WEAK_LISTENER
 
@@ -28,7 +27,7 @@ public:
         using Listeners = std::multimap<std::pair<UiLayerTool *, QEvent::Type>, std::shared_ptr<Listener>>;
         Listeners::iterator self_;
     };
-    
+
     std::weak_ptr<Listener> addEventListener(UiLayerTool *layerTool, QEvent::Type eventType, const std::function<bool(UiLayerTool *, QEvent *)> &func);
     void removeEventListener(std::weak_ptr<Listener> listener);
 
@@ -51,7 +50,7 @@ public:
 #endif
 
     // 从全局事件中截取
-    using GlobalListenerItr = std::weak_ptr<PromiseEventListener>;
+    using GlobalListenerItr = std::weak_ptr<promise::PromiseEventListener>;
     GlobalListenerItr listenerHoverMove_;
     GlobalListenerItr listenerMouseMove_;
     GlobalListenerItr listenerMouseButtonPress_;
@@ -65,13 +64,13 @@ public:
 
     QWidget *widget_;                                // 关联的窗口对象（widget_ 和 painter_ 二选一）
     QPainter *painter_;                              // 关联的绘图对象（widget_ 和 painter_ 二选一）
-    ImageController *imageController_;               // widget_的父ImageController窗口（仅选widget_时有效）  
+    ImageController *imageController_;               // widget_的父ImageController窗口（仅选widget_时有效）
     QSize     imageSize_;                            // 当选用painter_时，指定原始图像的大小（以便和OSD/ROI坐标对齐）
     QSizeF    painterSize_;                          // 当选用painter_时，绘图区域的大小
 
     int updateCount_;
-    std::chrono::steady_clock::time_point updateTime_;    // 上一次更新时间  
-    QExTimerHandler deferUpdateTimer_;                    // 延迟更新  
+    std::chrono::steady_clock::time_point updateTime_;    // 上一次更新时间
+    QExTimerHandler deferUpdateTimer_;                    // 延迟更新
 
     bool isEditable_;                                // 是否可编辑窗口
     std::atomic<bool> disableUpdateGui_;             // 是否禁止更新关联的窗口对象
@@ -82,7 +81,7 @@ public:
     std::atomic<bool> isRemoving_;
     size_t completeRemove(bool isRemoving);
 
-    // 关闭所有层  
+    // 关闭所有层
     void closeAllLayers();
 
     // 颜色分配器
@@ -117,7 +116,7 @@ bool LayerManager::eventFilter(UiLayerTool *layerTool, QEvent *event) {
 
     std::pair<UiLayerTool *, QEvent::Type> key = { layerTool, event->type() };
 
-    // may not safe if one handler is removed by other ? 
+    // may not safe if one handler is removed by other ?
     std::list<Impl::Listener::Listeners::iterator> itrs;
     for (Impl::Listener::Listeners::iterator itr = impl_->listeners_.lower_bound(key);
         itr != impl_->listeners_.end() && key == itr->first; ++itr) {
@@ -144,7 +143,7 @@ bool LayerManager::eventFilter(UiLayerTool *layerTool, QEvent *event) {
 
     std::pair<UiLayerTool *, QEvent::Type> key = { layerTool, event->type() };
 
-    // may not safe if one handler is removed by other ? 
+    // may not safe if one handler is removed by other ?
     std::list<std::weak_ptr<Impl::Listener>> listeners;
     for (Impl::Listener::Listeners::iterator itr = impl_->listeners_.lower_bound(key);
         itr != impl_->listeners_.end() && key == itr->first; ++itr) {
@@ -198,7 +197,7 @@ LayerManager::~LayerManager() {
     impl_->layerTools_.clear();
     layerTools.clear();
 
-    PromiseEventFilter &filter = PromiseEventFilter::getSingleInstance();
+    promise::PromiseEventFilter &filter = promise::PromiseEventFilter::getSingleInstance();
     filter.removeEventListener(impl_->listneerMouseButtonDblClick_);
     filter.removeEventListener(impl_->listenerMouseButtonRelease_);
     filter.removeEventListener(impl_->listenerMouseButtonPress_);
@@ -309,7 +308,7 @@ void LayerManager::initialize(QWidget *widget) {
         return false;
     };
     PTD;
-    PromiseEventFilter &filter = PromiseEventFilter::getSingleInstance();
+    promise::PromiseEventFilter &filter = promise::PromiseEventFilter::getSingleInstance();
     impl_->listenerHoverMove_ = filter.addEventListener(impl_->widget_, QEvent::HoverMove, listenerFunc);
     impl_->listenerMouseMove_ = filter.addEventListener(impl_->widget_, QEvent::MouseMove, listenerFunc);
     impl_->listenerMouseButtonPress_ = filter.addEventListener(impl_->widget_, QEvent::MouseButtonPress, listenerFunc);
@@ -359,7 +358,7 @@ void LayerManager::paint(const VMap<std::shared_ptr<UiLayerTool>> &layerTools, Q
 
 void LayerManager::update() {
     if (!this->isUpdateGuiDisabled() && impl_->widget_) {
-        static const int MIN_UPDATE_TIME_MS = (1000 / 24);   // 最高更新不超过24帧  
+        static const int MIN_UPDATE_TIME_MS = (1000 / 24);   // 最高更新不超过24帧
 
 #if 1
         impl_->widget_->update();
@@ -400,10 +399,10 @@ void LayerManager::update() {
 
 
 // Wait event will wait the event for only once
-Promise LayerManager::waitEvent(UiLayerTool *layerTool,
+promise::Promise LayerManager::waitEvent(UiLayerTool *layerTool,
     QEvent::Type eventType) {
     auto listeners = std::make_shared<std::vector<std::weak_ptr<Impl::Listener>>>();
-    Promise promise = newPromise(PM_LOC, [this, listeners, layerTool, eventType](const Defer &cb) {
+    promise::Promise promise = promise::newPromise(PM_LOC, [this, listeners, layerTool, eventType](const promise::Defer &cb) {
         listeners->push_back(impl_->addEventListener(
             layerTool, eventType, [cb](UiLayerTool *layerTool, QEvent *event) {
             (void)layerTool;
@@ -449,14 +448,13 @@ Promise LayerManager::waitEvent(UiLayerTool *layerTool,
     return promise;
 }
 
-
 promise::Promise LayerManager::listenEvents(
     const Loc &loc,
     const std::initializer_list<boost::variant<UiLayerTool *, QObject *, QEvent::Type, std::function<void(QEvent *event, const promise::Defer &defer)>>> &eventOrCallbacks) {
 
     struct Callback {
         std::vector<QEvent::Type> events_;
-        std::function<void(QEvent *event, const Defer &defer)> cb_;
+        std::function<void(QEvent *event, const promise::Defer &defer)> cb_;
     };
 
     struct ObjCallback {
@@ -480,18 +478,18 @@ promise::Promise LayerManager::listenEvents(
         else if (item.type() == typeid(QEvent::Type)) {
             if (objCallbacks->size() == 0)
                 throw std::runtime_error("no object");
-            
+
             const auto &event = boost::get<QEvent::Type>(item);
             objCallbacks->back().callbacks_.back().events_.push_back(event);
         }
-        else if (item.type() == typeid(std::function<void(QEvent * event, const Defer & defer)>)) {
+        else if (item.type() == typeid(std::function<void(QEvent * event, const promise::Defer & defer)>)) {
             if (objCallbacks->size() == 0)
                 throw std::runtime_error("no object");
             auto &callback = objCallbacks->back().callbacks_.back();
             if (callback.cb_)
                 throw std::runtime_error("duplicated callback");
 
-            const auto &cb = boost::get<std::function<void(QEvent *event, const Defer &defer)>>(item);
+            const auto &cb = boost::get<std::function<void(QEvent *event, const promise::Defer &defer)>>(item);
             callback.cb_ = cb;
             objCallbacks->back().callbacks_.emplace_back();
         }
@@ -499,8 +497,8 @@ promise::Promise LayerManager::listenEvents(
 
     std::shared_ptr<std::vector<std::weak_ptr<LayerManager::Impl::Listener>>> layerToolListeners
         = std::make_shared<std::vector<std::weak_ptr<LayerManager::Impl::Listener>>>();
-    std::shared_ptr<std::vector<std::weak_ptr<PromiseEventListener>>> qObjectListeners
-        = std::make_shared<std::vector<std::weak_ptr<PromiseEventListener>>>();
+    std::shared_ptr<std::vector<std::weak_ptr<promise::PromiseEventListener>>> qObjectListeners
+        = std::make_shared<std::vector<std::weak_ptr<promise::PromiseEventListener>>>();
 
     return promise::newPromise(PM_LOC, [=](const promise::Defer &defer) {
         for (const auto &objCallback : *objCallbacks) {
@@ -566,7 +564,7 @@ bool LayerManager::isFocusedOnLayerTool() const {
     return impl_->focusedLayerTool_ != nullptr;
 }
 
-// 通知位置移动  
+// 通知位置移动
 void LayerManager::notifyMove(UiLayerTool *layerTool) {
     emit this->moveLayer(layerTool);
 }
@@ -994,7 +992,7 @@ size_t LayerManager::removeByLayerPrefix(const std::string &layerNamePrefix) {
 
     auto it = layerTools.lower_bound(layerNamePrefix);
 
-    while (it != layerTools.end() && 
+    while (it != layerTools.end() &&
         strStartWith(it->first, layerNamePrefix)) {
         const UiLayerTool *layerTool = it->second.get();
         if (layerTool != nullptr) {
@@ -1059,21 +1057,21 @@ bool LayerManager::isLayerToolDisabled(const UiLayerTool *layerTool) const {
 
 
 // 参数中任一任务状态达成时，reject第二个参数promise2nd中的所有任务
-void raceAndReject2nd(const DeferLoop &loop, const std::initializer_list<Promise> &promise2nd) {
-    std::vector<Promise> copy_list = promise2nd;
+void raceAndReject2nd(const promise::DeferLoop &loop, const std::initializer_list<promise::Promise> &promise2nd) {
+    std::vector<promise::Promise> copy_list = promise2nd;
 
     std::shared_ptr<bool> isSuccess = std::make_shared<bool>(false);
     std::shared_ptr<int> winner = std::make_shared<int>(-1);
 
     int index = 0;
     for (auto it = copy_list.begin(); it != copy_list.end(); ++it, ++index) {
-        Promise &promise = *it;
-        promise.then(PM_LOC, [=](const pm_any &arg) {
+        promise::Promise &promise = *it;
+        promise.then(PM_LOC, [=](const promise::pm_any &arg) {
             *isSuccess = true;
             if(*winner == -1)
                 *winner = index;
             return arg;
-        }, [=](const pm_any &arg) {
+        }, [=](const promise::pm_any &arg) {
             if (*winner == -1)
                 *winner = index;
             // 有成功时，reject后不做处理
@@ -1091,7 +1089,7 @@ void raceAndReject2nd(const DeferLoop &loop, const std::initializer_list<Promise
         int index = 0;
         for (auto it = copy_list.begin(); it != copy_list.end(); ++it, ++index) {
             if (index != *winner) {
-                const Promise &promise = *it;
+                const promise::Promise &promise = *it;
                 promise.reject(PM_LOC);
             }
         }

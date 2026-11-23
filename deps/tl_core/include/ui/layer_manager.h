@@ -29,7 +29,7 @@ public:
     void close();
     void paint(QPainter &qp, bool isDrawHotSpot);
     void paint(const VMap<std::shared_ptr<UiLayerTool>> &layerTools_, QPainter &qp, bool isDrawHotSpot);
-    void update();  // 更新画图对象  
+    void update();  // 更新画图对象
 
     void runInitialize(UiLayerTool *layerTool); // 运行UiLayerTool初始状态机
     void runEdit(UiLayerTool *layerTool);       // 运行UiLayerTool编辑状态机
@@ -111,7 +111,7 @@ public:
     // 判断是否被某个组件选中
     bool isFocusedOnLayerTool() const;
 
-    // 通知位置移动  
+    // 通知位置移动
     void notifyMove(UiLayerTool *layerTool);
 
     // 隐藏的层名列表，例如：full_image, normal_roi, label_roi, ref_roi, osd
@@ -121,7 +121,7 @@ public:
     //DataProperty<bool> isHideLabelRoi_;  // layerName = "label_roi"
     //DataProperty<bool> isHideOsd_;       // layerName = "osd"
 
-    // 是否显示OSD标签  
+    // 是否显示OSD标签
     DataProperty<bool> isOsdLabelVisible_;
 
     // 设置使能更新界面
@@ -148,11 +148,11 @@ public:
 
     // 设置不显示层
     void setHiddenLayer(const VStrSet& hiddenlayers);
-     
+
 signals:
     // 取得焦点
     void focusIn(UiLayerTool *layerTool);
-    // 移动层工具  
+    // 移动层工具
     void moveLayer(UiLayerTool *layerTool);
 
 private:

@@ -29,7 +29,6 @@
 #include <QStyleOption>
 #include <QMenu>
 #include <QWidgetAction>
-using namespace promise;
 
 
 UiRoi::UiRoi(std::shared_ptr<Roi> data)
@@ -38,7 +37,7 @@ UiRoi::UiRoi(std::shared_ptr<Roi> data)
 }
 
 
-UiRoi::UiRoi(const std::string &roiType, std::shared_ptr<Roi> data) 
+UiRoi::UiRoi(const std::string &roiType, std::shared_ptr<Roi> data)
     : UiLayerTool(data)
     , roiType_((!roiType.empty() || !data) ? roiType : data->roiType_) {
 }
@@ -161,7 +160,7 @@ std::shared_ptr<UiRoi> UiRoi::newInstance(const std::shared_ptr<LayerManager> &l
     return nullptr;
 }
 
-Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
+promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
     (void)mousePos;
 
     std::weak_ptr<Roi> wData = std::dynamic_pointer_cast<Roi>(this->data_);
@@ -172,7 +171,7 @@ Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(
         menu->setLayoutDirection(Qt::LeftToRight);
         std::shared_ptr<std::vector<std::function<promise::Promise()>>> getPromises = std::make_shared<std::vector<std::function<promise::Promise()>>>();
 
-        auto ret = newPromise(PM_LOC, [=](Defer defer) {
+        auto ret = promise::newPromise(PM_LOC, [=](promise::Defer defer) {
 
             FnAddMenu addMenu = [=](QAction *action, const std::function<promise::Promise()> &getPromise) {
                 // 编辑菜单处理
@@ -194,7 +193,7 @@ Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(
             QAction *actionRemove = menu->addAction(QIcon(QPixmap(":/icons/remove.png")), QObject::tr("Remove the ROI"));
             actionRemove->setObjectName("actionRemove");
             addMenu(actionRemove, [=] {
-                return newPromise(PM_LOC, [=](Defer defer) {
+                return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                     auto data = wData.lock();
                     if (data) {
                         int res = QMessageBox::question(this->widget(), "", QObject::tr("Remove the ROI (%1)?")
@@ -238,12 +237,12 @@ Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(
             QAction *actionSetAutoColor = menu->addAction(QIcon(QPixmap(":/icons/color.png")), QObject::tr("Auto allocate color"));
             actionSetAutoColor->setObjectName("actionSetAutoColor");
             addMenu(actionSetAutoColor, [=] {
-                // 设置自动分配颜色  
+                // 设置自动分配颜色
                 this->setAutoColor();
                 return promise::resolve(PM_LOC);
             });
 
-            // 显示隐藏区域信息窗口  
+            // 显示隐藏区域信息窗口
             QAction *actionToggleLayerInfo = menu->addAction(QIcon(QPixmap(":/icons/layer_info.png")), QObject::tr("show / hide layer information window"));
             actionToggleLayerInfo->setObjectName("actionToggleLayerInfo");
             addMenu(actionToggleLayerInfo, [=] {
@@ -266,7 +265,7 @@ Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(
                 onMenuCreated(menu, addMenu);
 
             // 其他
-            auto waitMenuHide = waitEvent(menu, QEvent::Hide).then(PM_LOC, [=]() {
+            auto waitMenuHide = promise::waitEvent(menu, QEvent::Hide).then(PM_LOC, [=]() {
                 return promise::yield().then(PM_LOC, [=]() {
                     defer.resolve(PM_LOC, (int)-1);
                 });
@@ -295,13 +294,13 @@ Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(
 
 
 // 文本编辑
-Promise UiRoi::runModifyText(const QPointF &mousePos) {
+promise::Promise UiRoi::runModifyText(const QPointF &mousePos) {
     //QMessageBox::information(this->widget(), "edit", "edit");
 
     // 新建编辑框
     QLineEdit *edit = new QLineEdit(this->widget());
     std::shared_ptr<Roi> roi = std::dynamic_pointer_cast<Roi>(this->data_);
-    
+
     edit->setText(QString::fromStdString(roi->text_));
     //QPointF center = imageToWidget(cv2qt(impl_->data_->center_));
     //double width = imageToWidget(impl_->data_->size_->width);
@@ -325,12 +324,12 @@ Promise UiRoi::runModifyText(const QPointF &mousePos) {
         roi->text_ = edit->text().toStdString();
     };
 
-    return listenEvents(PM_LOC,
+    return promise::listenEvents(PM_LOC,
 
-        edit, 
+        edit,
         // 按键处理函数
         QEvent::KeyPress,
-        [=](QEvent *event, const Defer &defer) {
+        [=](QEvent *event, const promise::Defer &defer) {
 
             QKeyEvent *keyEvent = dynamic_cast<QKeyEvent *>(event);
             if (keyEvent == nullptr);
@@ -346,7 +345,7 @@ Promise UiRoi::runModifyText(const QPointF &mousePos) {
 
         // 失去焦点
         QEvent::FocusOut,
-        [=](QEvent *event, const Defer &defer) {
+        [=](QEvent *event, const promise::Defer &defer) {
             saveText();
             defer.resolve(PM_LOC);
         }
@@ -377,7 +376,7 @@ void UiRoi::newRelativeVarBrowser(QMenu *menuRelativeTo) {
         excludeVariablePrefix // 不显示本组件的变量
     );
 
-#if 0  // 不修了，此函数已经不再使用  
+#if 0  // 不修了，此函数已经不再使用
     VarTreeBrowser::connect(varTreeBrowser, &VarTreeBrowser::clicked, [=] {
         // 菜单阻挡视线，把菜单藏起来，放到 VarTreeBrowser 下面
         QWidget *menu = menuRelativeTo->parentWidget();

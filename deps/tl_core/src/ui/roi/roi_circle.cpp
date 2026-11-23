@@ -18,7 +18,6 @@
 #include <QStyle>
 #include <QKeyEvent>
 #include <QStyleOption>
-using namespace promise;
 
 
 AP_REGISTRATION{
@@ -49,12 +48,12 @@ public:
     bool isOnHotSpot_text(const QPointF &pos) const;        // 是否落入标签文字上
     bool isOnOuterBorder(const QPointF &pos, float *radian) const;
     bool isOnInnerBorder(const QPointF &pos, float *radian) const;
-    bool isOnRadiusBorder(const QPointF &pos, float *radian) const; // 是否在半径代表的边界上（仅扇形有效）  
+    bool isOnRadiusBorder(const QPointF &pos, float *radian) const; // 是否在半径代表的边界上（仅扇形有效）
     bool isOnBorder(const QPointF &pos, float *radian, double radius) const;
     void showPosition();
 
-    Promise runDragPie(int pieIndex);
-    Promise runMove(const cv::Point2f &centerOffset);
+    promise::Promise runDragPie(int pieIndex);
+    promise::Promise runMove(const cv::Point2f &centerOffset);
 };
 
 static double getRotateHandleRadian(RoiCircle &roiCircle) {
@@ -148,9 +147,9 @@ std::pair<cv::Mat, cv::RotatedRect> RoiCircle::roiImage(const cv::Mat &inputImag
         inputImage,
         rect,
         patchBgra,
-        (tryInPlace || isMarginTransparent) // 补充边界透明时，一定可以先在原图上构建而不影响原图  
+        (tryInPlace || isMarginTransparent) // 补充边界透明时，一定可以先在原图上构建而不影响原图
     );
-    
+
     auto cropped = ret.first;
 
     if (cropped.empty() || !isMarginTransparent)
@@ -165,13 +164,13 @@ std::pair<cv::Mat, cv::RotatedRect> RoiCircle::roiImage(const cv::Mat &inputImag
 
     cv::Mat transparentImage(cropped.size(), CV_8UC4, cv::Scalar(0, 0, 0, 0));
 
-    // 定义圆参数  
+    // 定义圆参数
     cv::Point center(cropped.cols / 2, cropped.rows / 2);
     double angle = 0;
-    cv::Scalar color(255, 255, 255, 255); // 填充颜色，白色  
-    int thickness = -1; // 填充圆  
+    cv::Scalar color(255, 255, 255, 255); // 填充颜色，白色
+    int thickness = -1; // 填充圆
 
-    // 在透明图像上绘制圆  
+    // 在透明图像上绘制圆
     cv::circle(transparentImage, center, cropped.cols / 2.0f, color, thickness);
 
     // 将原始图像与透明图像进行按位与操作，获取圆区域内的图像
@@ -185,7 +184,7 @@ std::pair<cv::Mat, cv::RotatedRect> RoiCircle::roiImage(const cv::Mat &inputImag
     return { bitWised, ret.second };
 }
 
-// 获取姿态  
+// 获取姿态
 Attitude RoiCircle::getAttitude() const {
     Attitude ret;
     ret.score_ = 0;
@@ -380,7 +379,7 @@ void RoiCircle::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool isDr
         // 画中心点
         qp.drawEllipse(center, radius, radius);
 
-        // 画扇形拖拽点  
+        // 画扇形拖拽点
         QPointF piePos = { center.x() + maxRadius * ::cos(pieRadian_),
                             center.y() + maxRadius * ::sin(pieRadian_) };
         qp.drawEllipse(piePos, radius, radius);
@@ -533,7 +532,7 @@ bool UiRoiCircle::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection
         mouseDirection = Qt::CrossCursor;
         return true;
     }
-    
+
     // 判断是否落在扇形拖拽点区域
     if (impl_->isOnHotSpot_pie(pos2, nullptr)) {
         mouseDirection = Qt::OpenHandCursor;
@@ -616,7 +615,7 @@ bool UiRoiCircle::Impl::isOnHotSpot_pie(const QPointF &pos, int *pieIndex) const
     const auto &data = data_;
     qreal r = thiz_->widgetToImage(ROI_HOTSPOT_RADIUS + ROI_MASK_MARGIN);
 
-    // 判断可视大小是否比热点区域还大，否则的画，热点应该优先在边框上（避免太小无法拖大边框）  
+    // 判断可视大小是否比热点区域还大，否则的画，热点应该优先在边框上（避免太小无法拖大边框）
     double maxRadius = std::max(data->innerRadius_, data->outerRadius_);
     bool isBigThanHotSpot = (maxRadius > r);
     if (!isBigThanHotSpot)
@@ -751,7 +750,7 @@ void UiRoiCircle::Impl::showPosition() {
         radianToAngle(data_->radian_),
         (data_->getRadialDirection() == RoiCircle::kDirectionInner ? "<-" : "->")
         );
-   
+
     thiz_->showStatusMessage(QString::fromStdString(text), 3000);
 }
 
@@ -770,7 +769,7 @@ promise::Promise UiRoiCircle::runInitialize() {
     // 设定移动中的顶点
 
     // 等待左键点击
-    return pendingTask_ = doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return pendingTask_ = promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         PTD;
         // 鼠标移动，根据位置设置鼠标形状
         auto onMoving = [=](QEvent *event) {
@@ -805,7 +804,7 @@ promise::Promise UiRoiCircle::runInitialize() {
         // 以上几个事件只处理其中任一个
         raceAndReject2nd(loop, { waitHoverMove, waitMouseMove, waitMouseButtonPress });
     })
-    
+
     // 判断鼠标事件类型
     .then(PM_LOC, [=](QMouseEvent *mouseEvent) {
         PTD;
@@ -832,7 +831,7 @@ promise::Promise UiRoiCircle::runInitialize() {
         // 设定鼠标独占状态
         layerManager->setFocusedLayerTool(this);
 
-        return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
             // 鼠标移动，根据位置设置鼠标形状
             auto onMoving = [=](QEvent *event) {
                 const QPointF &pos = widgetToImage(getMousePos(event));
@@ -906,11 +905,11 @@ promise::Promise UiRoiCircle::runInitialize() {
     });
 }
 
-Promise UiRoiCircle::runEdit() {
+promise::Promise UiRoiCircle::runEdit() {
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
-        : doWhile(PM_LOC, [=](const DeferLoop &loop) {
+        : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 鼠标移动，根据位置设置鼠标形状
         auto onMoving = [=](QEvent *event) {
             const QPointF &pos = widgetToImage(getMousePos(event));
@@ -1036,11 +1035,11 @@ Promise UiRoiCircle::runEdit() {
 
 }
 
-Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
+promise::Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
     std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
 
     // 旋转状态
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         thiz_->widget()->grabMouse(Qt::ClosedHandCursor);
 
@@ -1060,13 +1059,13 @@ Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
             double radian = ::atan2(pos.y() - data->center_->y, pos.x() - data->center_->x);
 
             if (pieIndex == 0) {
-                // 拖拽的第0个点（和中心点持平的）  
+                // 拖拽的第0个点（和中心点持平的）
                 double diff = radian - data->radian_;
                 data->radian_ = radian;
                 data->pieRadian_ = radianToNormalRadian(data->pieRadian_ - diff);
             }
             else {
-                // 拖拽的第1个点（和pieRadian_关联的点）  
+                // 拖拽的第1个点（和pieRadian_关联的点）
                 radian = radianToNormalRadian(radian - data->radian_);
                 data->pieRadian_ = radian;
             }
@@ -1095,10 +1094,10 @@ Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
     });
 }
 
-Promise UiRoiCircle::runRotate() {
+promise::Promise UiRoiCircle::runRotate() {
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 旋转状态
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(Qt::ClosedHandCursor);
 
@@ -1128,7 +1127,7 @@ Promise UiRoiCircle::runRotate() {
             layerManager->notifyMove(this);
             impl_->showPosition();
             this->update();
-            
+
             return loop.doContinue(PM_LOC);
         });
 
@@ -1145,10 +1144,10 @@ Promise UiRoiCircle::runRotate() {
     });
 }
 
-Promise UiRoiCircle::Impl::runMove(const cv::Point2f &centerOffset) {
+promise::Promise UiRoiCircle::Impl::runMove(const cv::Point2f &centerOffset) {
     std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
     // 移动状态
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         thiz_->widget()->grabMouse(Qt::SizeAllCursor);
 
@@ -1188,15 +1187,15 @@ Promise UiRoiCircle::Impl::runMove(const cv::Point2f &centerOffset) {
     });
 }
 
-Promise UiRoiCircle::runMove() {
+promise::Promise UiRoiCircle::runMove() {
     return impl_->runMove(cv::Point2f(0, 0));
 }
 
-Promise UiRoiCircle::runResize(const Qt::CursorShape &mouseDirection, bool isOnOuterBorder) {
+promise::Promise UiRoiCircle::runResize(const Qt::CursorShape &mouseDirection, bool isOnOuterBorder) {
     std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 尺寸拉伸状态
     std::shared_ptr<bool> sIsOnOuterBorder = std::make_shared<bool>(isOnOuterBorder);
-    return doWhile(PM_LOC, [=](const DeferLoop &loop) {
+    return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(mouseDirection);
 
@@ -1281,7 +1280,7 @@ Promise UiRoiCircle::runResize(const Qt::CursorShape &mouseDirection, bool isOnO
 }
 
 // 右键菜单
-Promise UiRoiCircle::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
+promise::Promise UiRoiCircle::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
     return UiRoi::runContextMenu(mousePos, [=](QMenu *menu, const FnAddMenu &addMenu) {
         if (impl_->data_->pieRadian_ != 0) {
             QAction *actionFullCircle = menu->addAction(
@@ -1289,7 +1288,7 @@ Promise UiRoiCircle::runContextMenu(const QPointF &mousePos, const std::function
                 tr("Revert to full circle"));
             actionFullCircle->setObjectName("actionFullCircle");
             addMenu(actionFullCircle, [=] {
-                return newPromise(PM_LOC, [=](Defer defer) {
+                return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                     impl_->data_->pieRadian_ = 0;
                     defer.resolve(PM_LOC);
                 });
@@ -1305,7 +1304,7 @@ Promise UiRoiCircle::runContextMenu(const QPointF &mousePos, const std::function
             tr("Change radial direction"));
         actionRadialDirection->setObjectName("actionRadialDirection");
         addMenu(actionRadialDirection, [=] {
-            return newPromise(PM_LOC, [=](Defer defer) {
+            return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
 
                 if(impl_->data_->radialDirection_ == RoiCircle::kDirectionInner)
                     impl_->data_->radialDirection_ = RoiCircle::kDirectionOuter;
@@ -1321,4 +1320,3 @@ Promise UiRoiCircle::runContextMenu(const QPointF &mousePos, const std::function
             onMenuCreated(menu, addMenu);
     });
 }
-
