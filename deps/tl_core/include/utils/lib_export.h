@@ -4,7 +4,7 @@
 
 // export and import for this dll
 #if defined(_WIN32) || defined(__CYGWIN__)
-#  if defined(test_future_EXPORTS) // add by CMake
+#  if defined(tl_core_EXPORTS) // add by CMake
 #    ifdef __GNUC__
 #      define  EXPORTED __attribute__(dllexport)
 #    else
@@ -16,7 +16,7 @@
 #    else
 #      define  EXPORTED __declspec(dllimport)
 #    endif
-#  endif // test_future_EXPORTS
+#  endif // tl_core_EXPORTS
 #  define EXPORTED_CLASS
 #  define NOT_EXPORTED
 
