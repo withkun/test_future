@@ -11,7 +11,7 @@
 #include "utils/qt_utils.h"
 #include "utils/type_category.h"
 #include "types/vlist.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
+
 #include <QPixmap>
 #include <QBitmap>
 #include <QPainter>

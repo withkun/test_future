@@ -1,10 +1,9 @@
 #include "ui/layer_manager.h"
-#include "types/vlist.h"
+#include "ui/widget_dialog.h"
 #include "utils/log.h"
 #include "ui/roi/roi_fullimage.h"
 #include "promise-cpp/add_ons/qt/promise_qt.hpp"
 #include <QMainWindow>
-#include "ui/widget_dialog.h"
 
 
 #define PM_WEAK_LISTENER
@@ -12,9 +11,7 @@
 class LayerManager::Impl {
 public:
     Impl(LayerManager *thiz)
-        : thiz_(thiz)
-        , updateCount_(0)
-        , disableUpdateGui_(false) {
+        : thiz_(thiz), updateCount_(0), disableUpdateGui_(false) {
     }
 
     LayerManager *thiz_;

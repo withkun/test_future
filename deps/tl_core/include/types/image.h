@@ -73,15 +73,15 @@ using stPhotoInfo = struct  _stPhotoInfo_ {
 };
 
 class EXPORTED Image
-    : public std::enable_shared_from_this<Image> 
+    : public std::enable_shared_from_this<Image>
     , public BindingData {
 public:
     Image();
     Image(cv::Point2f org, cv::Point2f pivotPt, double angle);
     Image(std::shared_ptr<RoiRectangle>& roi);
     Image(const Image &image);
-    Image(const  std::shared_ptr<Image> &ptr_image);
-    Image(const cv::Mat  &image,const stPhotoInfo &photoInfo, std::shared_ptr<CCalibObj> calibObj);
+    Image(const std::shared_ptr<Image> &ptr_image);
+    Image(const cv::Mat &image,const stPhotoInfo &photoInfo, std::shared_ptr<CCalibObj> calibObj);
     ~Image();
 
     void photoInfo(const stPhotoInfo& photoInfo); //设置拍照信息
@@ -91,17 +91,18 @@ public:
     hi_safe<cv::Mat>                       image_;      // 图像
     std::shared_ptr<CCalibObj>             calibObj_;   // 绑定的标定对象。缺省为default
 
-    hi_safe<std::shared_ptr<TlPointCloud>> pointCloud_; // 点云数据  
+    hi_safe<std::shared_ptr<TlPointCloud>> pointCloud_; // 点云数据
 
     inline size_t width() const { return image_.get().cols; }
     inline size_t height() const { return image_.get().rows; }
+    inline QSize imageSize() const { return {image_.get().cols, image_.get().rows}; }
     inline bool empty() const { return image_.get().empty(); }
     bool operator==(const Image &right) const;
 
-    inline  std::shared_ptr<CCalibObj> getCalibObj() const { return calibObj_;}
-    inline  void setCalibObj(std::shared_ptr<CCalibObj> calibObj)  { calibObj_ = calibObj; }
-    inline  std::string  getDevName() const { return photoInfo_.devName_; }
-    inline  void setDevName(std::string devName) { photoInfo_.devName_ = devName; }
+    inline std::shared_ptr<CCalibObj> getCalibObj() const { return calibObj_;}
+    inline void setCalibObj(std::shared_ptr<CCalibObj> calibObj)  { calibObj_ = calibObj; }
+    inline std::string getDevName() const { return photoInfo_.devName_; }
+    inline void setDevName(std::string devName) { photoInfo_.devName_ = devName; }
 
     std::shared_ptr<Image> roiGrabCut(std::shared_ptr<RoiRectangle>& roi);  //根据roi抠图，生成一个新的image对象，同时生成一个本地坐标系
     void initLCS(cv::Point2f org, cv::Point2f pivotPt, double angle, bool root = true); //初始化本地坐标系。取图tools使用
@@ -114,7 +115,7 @@ private:
 };
 
 
-// 图片快照  
+// 图片快照
 class EXPORTED Snapshot
     : public std::enable_shared_from_this<Snapshot> {
 public:
@@ -134,7 +135,7 @@ EXPORTED cv::Mat imageRead(const std::string &path, int flags = cv::IMREAD_COLOR
 // 支持fmt或iostream输出
 EXPORTED std::ostream &operator <<(std::ostream &out, const Image &val);
 
-// cv::Mat转为QImage；mat可能被修改（指向新的cv::Mat，不是改其数据），以适应QImage  
+// cv::Mat转为QImage；mat可能被修改（指向新的cv::Mat，不是改其数据），以适应QImage
 EXPORTED QImage matToQImage(cv::Mat &mat, float zoom, const QSize &maxSize, bool *isUnsupported);
 // QImage转为cv::Mat
 EXPORTED cv::Mat qImageToMat(QImage &image, bool *isUnsupported);

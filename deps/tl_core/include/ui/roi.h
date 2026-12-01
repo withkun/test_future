@@ -1,30 +1,28 @@
 #pragma once
 #ifndef INC_ROI_H_
 #define INC_ROI_H_
-#include <memory>
-#include <functional>
-#include <atomic>
-#include <QPainter>
+
+#include "utils/lib_export.h"
 #include "types/vmap.h"
 #include "types/vset.h"
 #include "types/vlist.h"
 #include "roi_area.h"
 #include "layer_tool.h"
+#include "nlohmann/json.hpp"
+#include "utils/data_bind.h"
+#include "promise-cpp/add_ons/qt/promise_qt.hpp"
 
-class  LayerManager;
-struct UiRoiFullImage;
-
-#ifdef HAVE_QT
+#include <memory>
+#include <functional>
+#include <atomic>
 
 #include <QObject>
 #include <QWidget>
 #include <QPainterPath>
-#include "nlohmann/json.hpp"
-#include "utils/data_bind.h"
-#include "layer_tool.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
-#include "utils/lib_export.h"
+#include <QPainter>
 
+
+class LayerManager;
 
 // 坐标计算
 #define ROI_DEFAULT_VISIABLE_RECT   QRectF(10, 10, 20, 20)    //（默认的）主体区域（不包括拖拉组件）相对父窗口的位置和大小
@@ -61,13 +59,12 @@ struct RoiFactory {
     std::function<std::shared_ptr<UiRoi>(const std::shared_ptr<Roi> &roi)> createRoi_;
 };
 
-class EXPORTED UiRoi
-    : public UiLayerTool {
+class EXPORTED UiRoi : public UiLayerTool {
 public:
     UiRoi(std::shared_ptr<Roi> area);
     UiRoi(const std::string &roiType, std::shared_ptr<Roi> area);
     UiRoi(UiRoi &) = delete;
-    virtual ~UiRoi();
+    ~UiRoi() override;
 
     // 获取所有ROI区域的构建器
     static const std::vector<RoiFactory> &getRoiFactory();
@@ -78,8 +75,6 @@ public:
     static const std::vector<RoiFactory> &getRoiRangeFactory();
     // 获取标签区域的构建器
     static const std::vector<RoiFactory> &getRoiLabelFactory();
-    // 获取OSD对象的构建器
-    //static const std::vector<OsdFactory> &getOsdFactory();
 
     // 新建层对象
     static std::shared_ptr<UiRoi> newInstanceBy(const std::shared_ptr<LayerManager> &layerManager,
@@ -107,7 +102,4 @@ public:
 protected:
     void newRelativeVarBrowser(QMenu *menuRelativeTo);
 };
-
-
-#endif // HAVE_QT
 #endif // INC_ROI_H_

@@ -1,7 +1,6 @@
 #include "ui/image_controller.h"
 #include "ui_image_controller.h"
 #include "ui_var_selector_toolbar.h"
-#include "ui_view_task_toolbar.h"
 #include "ui_zoom_toolbar.h"
 #include "ui_roi_toolbar.h"
 #include "ui_label_toolbar.h"
@@ -14,14 +13,13 @@
 #include "utils/qt_utils.h"
 #include "utils/misc.h"
 #include "ui/layer_manager.h"
-#include "ui/image_controller.h"
 #include "ui/roi/roi_fullimage.h"
 #include "ui/osd.h"
 #include "ui/tl_application.h"
 #include "ui/image_info_widget.h"
 #include "ui/pcl_viewer.h"
-#include "utils/misc.h"
 #include "promise-cpp/add_ons/qt/promise_qt.hpp"
+
 #include <QPainter>
 #include <QVBoxLayout>
 #include <QSizeGrip>
@@ -87,9 +85,9 @@ public:
 
     int                    features_;       //功能使能（enum Features 的组合）
     std::weak_ptr<Image>   image_;          //显示的图像
-    std::string            imageVarName_;   //显示的图像关联的变量  
+    std::string            imageVarName_;   //显示的图像关联的变量
     DataProperty<int>      showCrossLine_;  //显示交叉线条数
-    double fZoomMinValue_;
+    double                 fZoomMinValue_;
 
     std::shared_ptr<LayerManager> layerManager_; //roi区域列表
     std::shared_ptr<UiRoiFullImage> roiFullImage_; //全图区域
@@ -99,13 +97,13 @@ public:
     // 附着的任务参数
     std::weak_ptr<Task> task_;
 
-    // roi状态过滤  
+    // roi状态过滤
     EventHolder roiButtonsFilter_;
 
     // 任务状态调整的回调函数
     EventHolder taskStatusChangedCallbacks_;
 
-    // 固定命名层（目前为roi和默认osd）改变的事件回调 
+    // 固定命名层（目前为roi和默认osd）改变的事件回调
     // ( map<roi层名, 回调任务指针> ）
     struct LayerEvent {
         boost::any layerTools_;
@@ -146,7 +144,7 @@ public:
     // 显示的图片变量
     DataProperty<std::string> outputImage_;
     void changedSelectedImage();
-    std::shared_ptr<Image> getImageByVarName();     // 根据imageVarName_更新图像  
+    std::shared_ptr<Image> getImageByVarName();     // 根据imageVarName_更新图像
 
 
     // 选中的变量改变的事件回调（map<层名，connect指针>）
@@ -178,7 +176,7 @@ public:
     EventHolder        roiMutableChangedCallbacks_;
     DataProperty<bool> roiMutable_;
 
-    // 是否显示OSD标签  
+    // 是否显示OSD标签
     EventHolder        osdLabelVisibleChangedCallbacks_;
     DataProperty<bool> isOsdLabelVisible_;
 
@@ -253,19 +251,19 @@ public:
     static void onRoiChanged(std::weak_ptr<Roi> wRoi, const boost::any &src);
 
 
-    // 层信息窗口  
+    // 层信息窗口
     ImageInfoWidget *imageInfoWidget_ = nullptr;
     void updateImageInfoWidget();
 
-    // 获取图片显示子窗口位置  
+    // 获取图片显示子窗口位置
     QPoint imageViewerPos();
 
     double adjustZoom(double zoom, const QSizeF& imageSize);
 
     PointCloudViewer *pclViewer_ = nullptr;
-    // 启用3d显示窗口  
+    // 启用3d显示窗口
     void setupPclViewer();
-    // 选择显示窗口  
+    // 选择显示窗口
     void selectViewers(bool selectPclViewer, bool selectImageViewer);
 };
 
@@ -305,7 +303,7 @@ void ImageController::Impl::setup2d3dSwitch() {
     thiz_->ui->zoomToolbar->ui->switch2d3d->setPopupMode(QToolButton::InstantPopup);
 }
 
-ImageController::ImageController(QWidget *parent) 
+ImageController::ImageController(QWidget *parent)
     : QWidget(parent)
     , zoom_(1)
     , zoomCenter_(0.5, 0.5)
@@ -357,7 +355,7 @@ ImageController::ImageController(QWidget *parent)
             LOG_DEBUG("no focusIn");
         }
     };
-    
+
     connect(impl_->layerManager_.get(), &LayerManager::focusIn, showLayerInfo);
     connect(impl_->layerManager_.get(), &LayerManager::moveLayer, showLayerInfo);
 
@@ -498,14 +496,14 @@ ImageController::ImageController(QWidget *parent)
         impl_->layerManager_->hiddenLayers_.remove("label_roi");
     });
 
-    // 层信息按钮  
+    // 层信息按钮
     ui->layerInfoButton->setCheckable(true);
     connect(ui->layerInfoButton, &QToolButton::toggled, [=](bool checked) {
         impl_->updateImageInfoWidget();
     });
 
 
-    // 更新层按钮  
+    // 更新层按钮
     ui->layersButton->setPopupMode(QToolButton::InstantPopup);
     QMenu *menu = new QMenu(ui->layersButton);
     menu->setToolTipsVisible(true);
@@ -550,14 +548,14 @@ ImageController::ImageController(QWidget *parent)
         menu->addAction(action);
         bindDataToObject(action, &impl_->layerManager_->isHideOsd_);
     }
-    
+
     menu->setToolTipsVisible(true);
     //menu->setToolTip(ui->layersButton->toolTip());
     ui->layersButton->setMenu(menu);
     ui->layersButton->setPopupMode(QToolButton::InstantPopup);
 #endif
 
-    // 2d3d切换  
+    // 2d3d切换
     impl_->setup2d3dSwitch();
 
     // 运行roi状态机
@@ -840,7 +838,7 @@ void ImageController::Impl::updateLayerMenu() {
         }
     }
 
-    // 增加显示osd labels的选项  
+    // 增加显示osd labels的选项
     if(menu->actions().size() == 0) {
         QList<QAction *> seprators = menu->findChildren<QAction *>("my_sperator");
         for (QAction *action : seprators) {
@@ -1025,7 +1023,7 @@ std::shared_ptr<UiRoi> ImageController::loadRoi(const std::shared_ptr<Roi > &roi
         OnScopeExit onScopeExit = impl_->layerManager_->scopedDisableUpdateGui();
         uiRoi = UiRoi::newInstance(impl_->layerManager_, roi->roiType_, roi, layerName, false, isReadonly);
     }
-    
+
     if (uiRoi) {
         impl_->layerManager_->runEdit(uiRoi.get());
     }
@@ -1085,7 +1083,7 @@ void ImageController::bindOutputImage(DataProperty<std::string> &selectVar,     
         if (widget)
             includePrefixes.push_back(widget->varPrefix());
     }
-    
+
     if (std::this_thread::get_id() == TlApplication::getGuiThreadId()) {
         this->ui->varSelectorToolbar->bindOutputImage(selectVar,
                                                       includePrefixes,
@@ -1371,7 +1369,7 @@ void ImageController::Impl::updateSelectVars(
             }
         }
 
-        // 删除不再有效的事件 
+        // 删除不再有效的事件
         for(auto it = selectedVarsSubElementEvent.listeners_.begin();
             it != selectedVarsSubElementEvent.listeners_.end(); ) {
             auto roi = it->first.lock();
@@ -1436,7 +1434,7 @@ void ImageController::bindRoiMutable(DataProperty<bool> &roiMutable) {
 }
 
 
-// 绑定（聚合的）是否显示OSD标签  
+// 绑定（聚合的）是否显示OSD标签
 void ImageController::bindOsdLabelVisible(DataProperty<bool> &isOsdLabelVisible) {
     impl_->osdLabelVisibleChangedCallbacks_ = bindDataToObject(&impl_->isOsdLabelVisible_, &isOsdLabelVisible);
 }
@@ -1651,7 +1649,7 @@ void ImageController::bindOsds(VList<std::shared_ptr<Osd>> &osds, // osd位置�
 
 
     //VList<std::shared_ptr<UiLayerTool>> &layerTools = impl_->layerManager_->layerTools();
-    
+
     // 查找本层的的事件响应器
     auto eventHolderItr = impl_->layerChangedCallbacks_.find(layerName);
     if (eventHolderItr != impl_->layerChangedCallbacks_.end()) {
@@ -1831,7 +1829,7 @@ void ImageController::Impl::updateVarOsds(
         auto lock = hi_shared_lock(*task->datTable_);
         for (const auto &item : *task->datTable_) {
             const std::string &varName = item.first;
-            
+
             if (strEndWith(varName, "_"))
                 continue; // 隐藏变量不显示
 
@@ -1882,7 +1880,7 @@ void ImageController::Impl::updateVarOsds(
             }
         }
     }
-    
+
     if (isChanged && enterEditModeForNewLayer) {
         layerManager->layerTools().triggerEvent(BindingData::kReset);
         // 更新层菜单
@@ -1997,12 +1995,12 @@ void ImageController::setTask(const std::shared_ptr<Task> &task) {
     }
 }
 
-// 获取附着的将流程参数   
+// 获取附着的将流程参数
 std::shared_ptr<Flow> ImageController::getFlow() const {
     return impl_->getFlow();
 }
 
-// 获取附着的将任务参数   
+// 获取附着的将任务参数
 std::shared_ptr<Task> ImageController::getTask() const {
     return impl_->getTask();
 }
@@ -2055,7 +2053,7 @@ void ImageController::setImage(const std::string &imageVarName) {
 void ImageController::setImage(const std::shared_ptr<Image> &image) {
     impl_->assertThread();
 
-    // 现有的点云数据  
+    // 现有的点云数据
     auto oldPointCloud = std::make_shared<std::shared_ptr<TlPointCloud>>();
     auto oldImage = impl_->image_.lock();
 
@@ -2076,13 +2074,13 @@ void ImageController::setImage(const std::shared_ptr<Image> &image) {
 
             std::shared_ptr<Image> image = impl_->image_.lock();
             if (image) {
-                // 判断是否显示3d点云数据  
+                // 判断是否显示3d点云数据
                 auto pointCloud = image->pointCloud_.get();
                 if (pointCloud && !pointCloud->empty()) {
                     selectPclViewer = true;
                 }
 
-                // 判断是否显示2d图像数据  
+                // 判断是否显示2d图像数据
                 const cv::Mat &mat = image->image_.get();
                 if (!mat.empty()) {
                     selectImageViewer = true;
@@ -2264,7 +2262,7 @@ void ImageController::on_saveButton_clicked(bool isSaveImageWithRoiOsd) {
         }
     }
     else {
-        // 保存图像和roi, osd等 
+        // 保存图像和roi, osd等
         QString qPath = QFileDialog::getSaveFileName(this, tr("Save image to ..."), "",
             tr("PNG File(*.png);;BMP File(*.bmp);;JPG File(*.jpg)"));
         if (qPath.length() == 0)
@@ -2330,15 +2328,15 @@ void ImageController::paintEvent(QPaintEvent *event) {
 
     std::shared_ptr<Image> image = impl_->image_.lock();
     if (!image) return;
-    
+
     const std::shared_ptr<TlPointCloud> &pointCloud = image->pointCloud_.get();
     if (impl_->pclViewer_ && pointCloud && !pointCloud->empty()) {
-        // 无需多言，impl_->pclViewer_会自己显示   
+        // 无需多言，impl_->pclViewer_会自己显示
     }
 
     cv::Mat mat = image->image_.get();
     if (!mat.empty() && mat.cols > 0 && mat.rows > 0) {
-         
+
         // 移除loading动图
         if (impl_->renderMode_ == Impl::kRenderByUi) {
             showLoading(false);
@@ -2454,7 +2452,7 @@ void ImageController::paintEvent(QPaintEvent *event) {
 
     //impl_->updateRefRois();
     //if (impl_->renderMode_ == Impl::kRenderByUi) {
-    
+
     // 自动加入姿态变量
         OnScopeExit onScopeExit = impl_->layerManager_->scopedDisableUpdateGui();
         impl_->updateSelectVars(impl_->selectedVarsSubElementEvent_, impl_->selectedVars_, impl_->roiMutable_, impl_->layerManager_, true);
@@ -2465,7 +2463,7 @@ void ImageController::paintEvent(QPaintEvent *event) {
     impl_->layerManager_->isOsdLabelVisible_ = impl_->isOsdLabelVisible_;
     impl_->layerManager_->paint(qp, true);
 
-    // 画十字线  
+    // 画十字线
     if (impl_->showCrossLine_ > 0) {
         qp.setRenderHints(QPainter::Antialiasing, false);
         qp.setRenderHints(QPainter::TextAntialiasing, false);
@@ -2635,7 +2633,7 @@ bool ImageController::Impl::warnEmptyAttitudes() {
 void ImageController::resizeEvent(QResizeEvent *event) {
     impl_->adjustToolBarsPosition();
 
-    // 调整动画图示位置  
+    // 调整动画图示位置
     impl_->adjustLoadingPostion();
 
     if (event != nullptr) {
@@ -2684,7 +2682,7 @@ void ImageController::wheelEvent(QWheelEvent *event) {
     const QPointF &centerInFullView1 = qTransformCoordinate(
         fullViewRect.topLeft(), // 新坐标系原点在原坐标系的坐标
         1,                      // 新坐标系x方向相对原坐标系的x的缩放比例
-        1,                      // 新坐标系y方向相对原坐标系的y的缩放比例 
+        1,                      // 新坐标系y方向相对原坐标系的y的缩放比例
         0,                      // 新坐标系相对于原坐标系的弧度
         windowCenter);
     QPointF centerInFullView2 = { fullViewRect.width() * zoomCenter_->x,
@@ -2747,7 +2745,7 @@ void ImageController::wheelEvent(QWheelEvent *event) {
     const QPointF &centerInNewFullView = qTransformCoordinate(
         newFullViewRect.topLeft(), // 新坐标系原点在原坐标系的坐标
         1,                         // 新坐标系x方向相对原坐标系的x的缩放比例
-        1,                         // 新坐标系y方向相对原坐标系的y的缩放比例 
+        1,                         // 新坐标系y方向相对原坐标系的y的缩放比例
         0,                         // 新坐标系相对于原坐标系的弧度
         windowCenter);
     LOG_DEBUG("ui->image rect = {}", ui->imageViewer->rect());
@@ -2755,7 +2753,7 @@ void ImageController::wheelEvent(QWheelEvent *event) {
                                      windowCenter, centerInNewFullView);
     cv::Point2d newZoomCenter = cv::Point2d{ centerInNewFullView.x() / newFullViewRect.width(),
                                centerInNewFullView.y() / newFullViewRect.height() };
-    
+
     if (std::isfinite(newZoomCenter.x) && std::isfinite(newZoomCenter.y) && std::isfinite(newZoom)) {
         zoomCenter_ = newZoomCenter;
         zoom_ = newZoom;
@@ -2800,7 +2798,7 @@ void ImageController::closeEvent(QCloseEvent *) {
 
 // 调整加载图示位置
 void ImageController::Impl::adjustLoadingPostion() {
-    return; // 采用布局自动调整了   
+    return; // 采用布局自动调整了
     if (!thiz_->ui->loading->isHidden()) {
         QSize size = thiz_->ui->imageViewer->size();
         QSize loadingSize = thiz_->ui->loading->size();
@@ -2833,7 +2831,7 @@ void ImageController::setColorCache(const std::shared_ptr<ColorCache> &colorCach
     impl_->layerManager_->setColorCache(colorCache);
 }
 
-// 设置颜色值缓存器（已废弃，保持API兼容）  
+// 设置颜色值缓存器（已废弃，保持API兼容）
 void ImageController::setColorCache(const std::shared_ptr<ColorCache> *colorCache) {
     if (colorCache != nullptr && *colorCache != nullptr) {
         impl_->layerManager_->setColorCache(*colorCache);
@@ -2896,11 +2894,11 @@ QImage ImageController::Impl::grabAsWidow() {
 
 // 按照图片原始比例保存图像
 QImage ImageController::Impl::grabAsImage_byWidget(float grabZoom, const QSize &maxSize) {
-    // 工具配置框里，可视变量由工具自己解决  
+    // 工具配置框里，可视变量由工具自己解决
     std::shared_ptr<Image> image = this->image_.lock();
     if (!(image && !image->empty() && image->width() > 0 && image->height() > 0))
         return QImage();
-    
+
     //LOG_DEBUG("{}x{}", image->width(), image->height());
 
     // 获取窗口和子窗口状态
@@ -2968,7 +2966,7 @@ QImage ImageController::Impl::grabAsImage_byWidget(float grabZoom, const QSize &
     LOG_DEBUG("{}, {}, {}", pixMap.devicePixelRatio(),
         pixMap.devicePixelRatioF(),
         pixMap.size());
-    
+
     if (pixMap.size() != imageSize) {
         return pixMap.scaled(imageSize);
     }
@@ -2979,7 +2977,7 @@ QImage ImageController::Impl::grabAsImage_byWidget(float grabZoom, const QSize &
 
 
 QImage ImageController::Impl::grabAsImage_byPainter(float zoom, const QSize &maxSize) {
-    // 图像托盘里，可视变量为 selectedVars_  
+    // 图像托盘里，可视变量为 selectedVars_
     std::shared_ptr<Image> image = this->getImageByVarName();
     if (!(image && !image->empty() && image->width() > 0 && image->height() > 0))
         return QImage();
@@ -3125,10 +3123,10 @@ QPointF ImageController::imageViewerPosTo(const QWidget* dest, const QPointF& po
     return ui->imageViewer->mapTo(dest, pos.toPoint());
 }
 
-// 图片缩放后实际显示区域（图像坐标）  
+// 图片缩放后实际显示区域（图像坐标）
 QRectF ImageController::zoomRect() const {
     QSizeF imageOriginalSize = imageSize_;
-    
+
     double width = imageOriginalSize.width() / zoom_;
     double height = imageOriginalSize.height() / zoom_;
 
@@ -3141,7 +3139,7 @@ QRectF ImageController::zoomRect() const {
     return QRect(x, y, width, height);
 }
 
-// 设置图片缩放后实际显示区域（图像坐标）  
+// 设置图片缩放后实际显示区域（图像坐标）
 void ImageController::setZoomRect(const QRectF &imageRect) {
 
 
@@ -3169,7 +3167,7 @@ void ImageController::setZoomRect(const QRectF &imageRect) {
     LOG_INFO("imageRect = {}, imageSize = {}", imageRect, imageOriginalSize);
 }
 
-// 图片缩放中心（图像坐标）  
+// 图片缩放中心（图像坐标）
 QPointF ImageController::zoomCenter() const {
     QSizeF imageOriginalSize = imageSize_;
 
@@ -3179,7 +3177,7 @@ QPointF ImageController::zoomCenter() const {
     return QPointF(centerX, centerY);
 }
 
-// 设置图片缩放中心（图像坐标）  
+// 设置图片缩放中心（图像坐标）
 void ImageController::setZoomCenter(const QPointF &point) {
     QSizeF imageOriginalSize = imageSize_;
     QPointF zoomCenter = { point.x() / imageOriginalSize.width(),
@@ -3189,7 +3187,7 @@ void ImageController::setZoomCenter(const QPointF &point) {
 }
 
 
-// 评估避开主图区的位置  
+// 评估避开主图区的位置
 QPoint ImageController::getAvoidanceZone(QWidget *widget) const {
     // 检查左侧空间是否足够
     QPoint imagePos = this->pos();
@@ -3220,12 +3218,12 @@ QPoint ImageController::getAvoidanceZone(QWidget *widget) const {
     if (popupPos.x() < imageCenterX) {
         // 尽量靠左
         if (imagePos.x() >= popupSize.width()) {
-            // 放左侧  
+            // 放左侧
             return QPoint{ imagePos.x() - popupSize.width(), y };
         }
         else if (screen != nullptr
             && imagePos.x() + imageSize.width() + popupSize.width() <= screen->size().width()) {
-            // 放右侧  
+            // 放右侧
             return QPoint{ imagePos.x() + imageSize.width(), y };
         }
     }
@@ -3233,27 +3231,27 @@ QPoint ImageController::getAvoidanceZone(QWidget *widget) const {
         // 尽量靠右
         if (screen != nullptr
             && imagePos.x() + imageSize.width() + popupSize.width() <= screen->size().width()) {
-            // 放右侧  
+            // 放右侧
             return QPoint{ imagePos.x() + imageSize.width(), y };
         }
         else if (imagePos.x() >= popupSize.width()) {
-            // 放左侧  
+            // 放左侧
             return QPoint{ imagePos.x() - popupSize.width(), y };
         }
     }
 
     if (screen != nullptr) {
         if (screen->size().width() - (imagePos.x() + imageSize.width()) < imagePos.x()) {
-            // 左侧空间大，尽量放左侧  
+            // 左侧空间大，尽量放左侧
             return QPoint{ 0, y };
         }
         else {
-            // 左侧空间大，尽量放右侧  
+            // 左侧空间大，尽量放右侧
             return QPoint{ screen->size().width() - popupSize.width(), y };
         }
     }
 
-    // 没辙了，放左侧  
+    // 没辙了，放左侧
     return QPoint{ 0, y };
 }
 
@@ -3282,17 +3280,17 @@ std::shared_ptr<Widget> ImageController::Impl::getWidget() const {
 }
 
 bool ImageController::Impl::isProjectRunning() const {
-    // 已绑定流程时的判断   
+    // 已绑定流程时的判断
     auto task = getTask();
     auto flow = (task ? task->getFlow() : nullptr);
     if (flow)
         return flow->isRunning();
 
-    // 判断整个项目   
+    // 判断整个项目
     auto project = Project::current();
     if (!project)
         return false;
-    
+
     return !(project->isAllPaused() || project->isAllStopped());
 }
 
@@ -3321,7 +3319,7 @@ void ImageController::Impl::onRoiChanged(std::weak_ptr<Roi> wRoi, const boost::a
 
 void ImageController::Impl::updateImageInfoWidget() {
     if (!thiz_->ui->layerInfoButton->isChecked()) {
-        // 销毁窗口  
+        // 销毁窗口
         PTW;
         if (this->imageInfoWidget_ != nullptr) {
             delete this->imageInfoWidget_;
@@ -3331,11 +3329,11 @@ void ImageController::Impl::updateImageInfoWidget() {
     else {
         PTW;
         // 创建一个非模态窗口，用于显示图像信息，
-        // 窗口有一个标题栏，比正常窗口的标题栏要小一些  
+        // 窗口有一个标题栏，比正常窗口的标题栏要小一些
 
         if (this->imageInfoWidget_ == nullptr) {
             this->imageInfoWidget_ = new ImageInfoWidget(thiz_);
-            // 设置窗口关闭时的回调 
+            // 设置窗口关闭时的回调
             QObject::connect(this->imageInfoWidget_, &ImageInfoWidget::destroyed, [this]() {
                 PTW;
                 this->imageInfoWidget_ = nullptr;
@@ -3344,7 +3342,7 @@ void ImageController::Impl::updateImageInfoWidget() {
 
 
             this->imageInfoWidget_->setWindowFlags(Qt::Tool);
-            // 获取layerInfoButton左下角的位置  
+            // 获取layerInfoButton左下角的位置
             QPoint pos = { thiz_->width(), 0 };
             LOG_INFO("pos = {}", pos);
             pos = thiz_->mapToGlobal(pos);
@@ -3355,7 +3353,7 @@ void ImageController::Impl::updateImageInfoWidget() {
             this->imageInfoWidget_->show();
             this->imageInfoWidget_->activateWindow();
 
-            // 获取避障区域  
+            // 获取避障区域
             QPoint targetPos = thiz_->getAvoidanceZone(this->imageInfoWidget_);
             qMoveTo(this->imageInfoWidget_, targetPos, 200, true);
         }
@@ -3363,7 +3361,7 @@ void ImageController::Impl::updateImageInfoWidget() {
     }
 }
 
-// 获取图片显示子窗口位置  
+// 获取图片显示子窗口位置
 QPoint ImageController::Impl::imageViewerPos() {
     QPoint pos = thiz_->ui->imageViewer->mapTo(thiz_, QPoint(0, 0));
     return pos;
@@ -3389,7 +3387,7 @@ double ImageController::Impl::adjustZoom(double zoom, const QSizeF& imageSize) {
     return zoom;
 }
 
-// 启用3d显示窗口  
+// 启用3d显示窗口
 void ImageController::Impl::setupPclViewer() {
     if (this->pclViewer_ == nullptr) {
         this->pclViewer_ = PointCloudViewer::newPointCloudViewer(thiz_->ui->pclViewerContainer);
@@ -3415,7 +3413,7 @@ void ImageController::Impl::setupPclViewer() {
     }
 }
 
-// 选择显示窗口  
+// 选择显示窗口
 void ImageController::selectViewers(bool selectPclViewer, bool selectImageViewer) {
     impl_->selectViewers(selectPclViewer, selectImageViewer);
 }
@@ -3441,7 +3439,7 @@ void ImageController::Impl::selectViewers(bool selectPclViewer, bool selectImage
     }
 
     if (oldSelectPclViewer != selectPclViewer || oldSelectImageViewer != selectImageViewer) {
-        // 2d 3d都显示时，平均分配控件  
+        // 2d 3d都显示时，平均分配控件
         if (selectPclViewer && selectImageViewer) {
             QList<int> sizes{ INT_MAX, INT_MAX };
             thiz_->ui->splitter->setSizes(sizes);
@@ -3453,13 +3451,13 @@ void ImageController::Impl::selectViewers(bool selectPclViewer, bool selectImage
 }
 
 
-// 显示网格线  
+// 显示网格线
 void ImageController::setCrossLines(int lineCount) {
     impl_->showCrossLine_ = (lineCount >= 0 ? lineCount : 0);
     impl_->layerManager_->update();
 }
 
-// 获取网格线数量  
+// 获取网格线数量
 int ImageController::crossLine() const {
     return impl_->showCrossLine_;
 }

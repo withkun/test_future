@@ -14,14 +14,12 @@ class ImageController;
 
 // 图像叠加层，roi, osd等
 class EXPORTED LayerManager
-    : public QObject
-    , public std::enable_shared_from_this<LayerManager> {
+    : public QObject, public std::enable_shared_from_this<LayerManager> {
     Q_OBJECT
-
 public:
     LayerManager();
     LayerManager(LayerManager &) = delete;
-    ~LayerManager();
+    ~LayerManager() override;
 
     void initialize(QWidget *widget);                       // layer管理器初始化
     void initialize(QPainter *qp, const QSize &imageSize);  // layer管理器初始化
@@ -34,14 +32,14 @@ public:
     void runInitialize(UiLayerTool *layerTool); // 运行UiLayerTool初始状态机
     void runEdit(UiLayerTool *layerTool);       // 运行UiLayerTool编辑状态机
 
-    QWidget *widget() const;           // 获取所属窗口（widget_ 和 painter_ 二选一）
-    QPainter *painter() const;         // 获取绘图对象（widget_ 和 painter_ 二选一）
+    QWidget *widget() const;                    // 获取所属窗口（widget_ 和 painter_ 二选一）
+    QPainter *painter() const;                  // 获取绘图对象（widget_ 和 painter_ 二选一）
 
-    std::shared_ptr<Image> getImage() const;     // 获取所属窗口当前的图片
-    QSizeF imageSize() const;                    // 图像分辨率
-    double imageZoom() const;                    // 图像放大倍数
-    QPointF imageZoomCenter() const;             // 图像放大区域中心在整体图像的位置（比例 0 - 1）
-    QSizeF widgetSize() const;                   // 绘图区域的大小
+    std::shared_ptr<Image> getImage() const;    // 获取所属窗口当前的图片
+    QSizeF imageSize() const;                   // 图像分辨率
+    double imageZoom() const;                   // 图像放大倍数
+    QPointF imageZoomCenter() const;            // 图像放大区域中心在整体图像的位置（比例 0 - 1）
+    QSizeF widgetSize() const;                  // 绘图区域的大小
 
     // 窗口坐标转成图像坐标
     QPointF widgetToImage(const QPointF &pos) const;

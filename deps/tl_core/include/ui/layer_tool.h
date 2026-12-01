@@ -18,11 +18,10 @@ class LayerManager;
 class ImageController;
 
 class EXPORTED LayerTool
-    : public std::enable_shared_from_this<LayerTool>
-    , public BindingData {
+    : public std::enable_shared_from_this<LayerTool>, public BindingData {
 public:
     LayerTool();
-    virtual ~LayerTool() {}
+    virtual ~LayerTool() = default;
 
     enum Cs {
         kUseImageCs = 0, // 使用图像坐标
@@ -46,15 +45,13 @@ public:
 };
 
 class EXPORTED UiLayerTool
-    : public std::enable_shared_from_this<UiLayerTool>
-    , public QObject
+    : public QObject, public std::enable_shared_from_this<UiLayerTool>
     , public BindingData {
 public:
-
     // Roi对象应由 LayerManager::newInstanceBy() 或 LayerManager::newInstance() 构建
     UiLayerTool(std::shared_ptr<LayerTool> data);
     UiLayerTool(UiLayerTool &) = delete;
-    virtual ~UiLayerTool();
+    ~UiLayerTool() override;
     virtual void close();
 
     // 设定所属的层管理器
@@ -69,8 +66,8 @@ public:
     std::string                 layerName_;    // 可视对象所属层
     std::weak_ptr<LayerManager> layerManager_; // 可视对象层管理器
     std::shared_ptr<LayerTool>  data_;         // 数据对象
-    bool isFocused_;       // 是否为焦点对象
-    bool isReadonly_;      // 是否为只读
+    bool                        isFocused_;    // 是否为焦点对象
+    bool                        isReadonly_;   // 是否为只读
 
     // 判断点是否落在本对象（感兴趣的区域）上面
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) = 0;

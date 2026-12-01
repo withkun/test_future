@@ -89,7 +89,7 @@ WidgetDialog::WidgetDialog(Widget *widget,
     customContent_ = nullptr;
     if (newContent) {
         customContent_ = newContent(this, features);
-    }    
+    }
     if (customContent_ != nullptr) {
         QLayout *layout = ui->customContent->layout();
         layout->addWidget(customContent_);
@@ -123,7 +123,7 @@ WidgetDialog::WidgetDialog(Widget *widget,
     }
 
 #if 1
-    // 不显示缩放控件  
+    // 不显示缩放控件
     this->ui->zoomIndicator->hide();
 #else
     // 显示缩放控件
@@ -326,12 +326,12 @@ QStatusBar *WidgetDialog::statusBar() {
     return ui->statusBar;
 }
 
-// 获取关联的任务  
+// 获取关联的任务
 std::shared_ptr<Task> WidgetDialog::getTask() {
     return task_.lock();
 }
 
-// 获取进入配置框之前的原有配置  
+// 获取进入配置框之前的原有配置
 std::string WidgetDialog::getOldWidgetConfig() {
     return oldWidgetConfig_;
 }

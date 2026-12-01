@@ -1,6 +1,3 @@
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
 #include "ui/roi.h"
 #include "ui/roi/roi_freedraw.h"
 #include "ui/roi/roi_rectangle.h"
@@ -19,8 +16,7 @@
 #include "types/vlist.h"
 #include "types/task.h"
 #include "app/task_runtime.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
-#include <QPixmap>
+
 #include <QBitmap>
 #include <QPainter>
 #include <QPainterPath>
@@ -131,11 +127,11 @@ const std::vector<RoiFactory> &UiRoi::getRoiLabelFactory() {
 }
 
 std::shared_ptr<UiRoi> UiRoi::newInstanceBy(const std::shared_ptr<LayerManager> &layerManager,
-                                        const RoiFactory &roiFactory,
-                                        const std::shared_ptr<LayerTool> &roi,
-                                        const std::string &layerName,
-                                        bool isRefRoi,
-                                        bool isReadonly) {
+                                            const RoiFactory &roiFactory,
+                                            const std::shared_ptr<LayerTool> &roi,
+                                            const std::string &layerName,
+                                            bool isRefRoi,
+                                            bool isReadonly) {
     std::shared_ptr<UiRoi> uiRoi = roiFactory.createRoi_(std::dynamic_pointer_cast<Roi>(roi));
     uiRoi->layerName_ = layerName;
     uiRoi->data_->isRef_ = isRefRoi;

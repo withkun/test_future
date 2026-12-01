@@ -3,7 +3,6 @@
 #pragma once
 
 #include "../roi.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
 #include <QCursor>
 #include <QPointF>
 
@@ -11,30 +10,30 @@ struct EXPORTED RoiLine : public Roi {
     RoiLine();
     RoiLine(const RoiLine &right);
 
-    cv::RotatedRect minAreaRect() const override; // 获取最小外接矩形  
+    cv::RotatedRect minAreaRect() const override; // 获取最小外接矩形
 
-    // 获取roi区域的图像（超出图像范围的部分，使用patchBgra填充）  
-    // tryInPlace: true 输出图像尽量在原图上构建; false 不影响原图  
-    // isMarginTransparent: roi区域外的设置为透明区域  
-    // 返回值: 裁剪后的图像和实际旋转区域  
+    // 获取roi区域的图像(超出图像范围的部分, 使用patchBgra填充)
+    // tryInPlace: true 输出图像尽量在原图上构建; false 不影响原图
+    // isMarginTransparent: roi区域外的设置为透明区域
+    // 返回值: 裁剪后的图像和实际旋转区域
     std::pair<cv::Mat, cv::RotatedRect> roiImage(const cv::Mat &inputImage, const cv::Scalar &patchBgra, bool tryInPlace, bool isMarginTransparent) const override;
 
-    // 获取姿态  
+    // 获取姿态
     Attitude getAttitude() const override;
     // 获取中心
     cv::Point2f getCenter() const override;
 
-    bool contains(const cv::Point2f &point) const override; // 判断点是否在Roi区域之内  
-    
-    // 从绑定的姿态位置的区域（从this Roi对象），转成相对于图像的区域
+    bool contains(const cv::Point2f &point) const override; // 判断点是否在Roi区域之内
+
+    // 从绑定的姿态位置的区域(从this Roi对象), 转成相对于图像的区域
     std::shared_ptr<Roi> attitudeToImage(const Attitude *attitude) const override;
-    // 从相对于图像的区域，转到绑定的姿态位置的区域
+    // 从相对于图像的区域, 转到绑定的姿态位置的区域
     std::shared_ptr<Roi> imageToAttitude(const Attitude *attitude) const override;
-    // 解绑姿态变量（从相对于姿态的坐标，转成图像坐标）
+    // 解绑姿态变量(从相对于姿态的坐标, 转成图像坐标)
     void detachAttitude(const Attitude *attitude) override;
-    // 绑定姿态变量（从图像坐标，转成相对于姿态的坐标）
+    // 绑定姿态变量(从图像坐标, 转成相对于姿态的坐标)
     void attachAttitude(const Attitude *attitude) override;
-    
+
     void paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool isDrawHotSpot)override;
 
     // 具体Roi对象比较

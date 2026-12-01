@@ -60,6 +60,7 @@ public:
 
     // 判断点是否落在本对象（感兴趣的区域）上面
     bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
+
     // 初始绘制状态
     promise::Promise runInitialize() override;
     // 绘制完可修改编辑状态

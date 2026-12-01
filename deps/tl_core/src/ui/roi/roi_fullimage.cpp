@@ -1,13 +1,9 @@
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
-#include "ui/layer_manager.h"
-#include "ui/roi.h"
 #include "ui/roi/roi_fullimage.h"
+#include "ui/layer_manager.h"
 #include "utils/log.h"
 #include "utils/qt_utils.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
 #include "utils/event_holder.h"
+
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyle>

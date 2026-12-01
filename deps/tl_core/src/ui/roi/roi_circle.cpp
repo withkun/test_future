@@ -1,18 +1,14 @@
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
-#include "ui/layer_manager.h"
-#include "ui/roi.h"
 #include "ui/roi/roi_circle.h"
+#include "ui/layer_manager.h"
 #include "types/attitude.h"
 #include "utils/log.h"
 #include "utils/qt_utils.h"
 #include "utils/cv_utils.h"
 #include "utils/var_type.h"
 #include "utils/format.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
 #include "utils/event_holder.h"
 #include "utils/any_pro.h"
+
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyle>
@@ -36,7 +32,8 @@ AP_REGISTRATION{
 class UiRoiCircle::Impl {
 public:
     Impl(UiRoiCircle *thiz) : thiz_(thiz) {}
-    UiRoiCircle *thiz_;
+
+    UiRoiCircle                   *thiz_;
     std::shared_ptr<RoiCircle>     data_;               // 数据对象
     std::shared_ptr<QPointF>       movingStartPoint_;   // 初始移动起点
     std::shared_ptr<QRectF>        textRect_;           // 文本显示的位置

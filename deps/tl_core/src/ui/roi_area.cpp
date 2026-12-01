@@ -1,6 +1,3 @@
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
 #include "ui/roi_area.h"
 #include "ui/roi.h"
 #include "utils/var_type.h"
@@ -9,7 +6,7 @@
 #include "utils/qt_utils.h"
 #include "types/vlist.h"
 #include "types/widget.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
+
 #include <QPixmap>
 #include <QBitmap>
 #include <QPainter>

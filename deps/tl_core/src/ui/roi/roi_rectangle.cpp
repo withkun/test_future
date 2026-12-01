@@ -1,18 +1,12 @@
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
-#include "ui/layer_manager.h"
-#include "ui/tl_application.h"
-#include "ui/roi.h"
 #include "ui/roi/roi_rectangle.h"
+#include "ui/layer_manager.h"
 #include "types/attitude.h"
 #include "utils/log.h"
 #include "utils/qt_utils.h"
 #include "utils/cv_utils.h"
-#include "utils/var_type.h"
 #include "utils/format.h"
-#include "promise-cpp/add_ons/qt/promise_qt.hpp"
 #include "utils/event_holder.h"
+
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyle>
