@@ -375,7 +375,8 @@ promise::Promise UiRoiFullImage::runMove() {
                         impl_->runMenu(mouseEvent->pos()).then(PM_LOC, defer);
                     }
                 }
-        });
+            }
+        );
     };
 
 
@@ -507,51 +508,7 @@ promise::Promise UiRoiFullImage::runSelectImageArea() {
 
     // 转到移动状态
     then(PM_LOC, [=]() {
-        // 设定父窗口的 zoom_ 和 zoomCenter_ 属性
-        double x = std::min(impl_->selectStart_->x(), impl_->selectEnd_.x());
-        double y = std::min(impl_->selectStart_->y(), impl_->selectEnd_.y());
-        double rx = std::max(impl_->selectStart_->x(), impl_->selectEnd_.x());
-        double ry = std::max(impl_->selectStart_->y(), impl_->selectEnd_.y());
-        impl_->selectStart_ = nullptr;
-
-        QPointF pos{ x, y };
-        QSizeF size{ rx - x, ry - y };
-        QRectF rect{ pos, size };
-        QRectF imageRect = widgetToImage(rect);
-        if (imageRect.width() < ZOOM_MIN_PIXEL)
-            imageRect.setWidth(ZOOM_MIN_PIXEL);
-        if (imageRect.height() < ZOOM_MIN_PIXEL)
-            imageRect.setHeight(ZOOM_MIN_PIXEL);
-
-        //x = imageRect.x();
-        //rx = imageRect.right();
-        //y = imageRect.y();
-        //ry = imageRect.bottom();
-
-        QSizeF imageOriginalSize = imageSize();
-        //if (x < 0) x = 0;
-        //if (rx > imageOriginalSize.width()) rx = imageOriginalSize.width();
-        //if (y < 0) y = 0;
-        //if (ry > imageOriginalSize.height()) ry = imageOriginalSize.height();
-
-        double zoom = std::min(imageOriginalSize.width() / imageRect.width(),
-                               imageOriginalSize.height() / imageRect.height());
-        QPointF zoomCenter = { imageRect.center().x() / imageOriginalSize.width(),
-                               imageRect.center().y() / imageOriginalSize.height() };
-
-#define MIN_ZOOM_SIZE 10
-        if (zoom * imageOriginalSize.width() > MIN_ZOOM_SIZE
-            && zoom * imageOriginalSize.height() > MIN_ZOOM_SIZE
-            && zoomCenter.x() >= 0 && zoomCenter.x() < 1
-            && zoomCenter.y() >= 0 && zoomCenter.y() < 1) {
-            impl_->data_->zoom_ = zoom;
-            impl_->data_->zoomCenter_ = qt2cv(zoomCenter);
-
-            this->update();
-        }
-
-        LOG_INFO("imageRect = {}, imageSize = {}", imageRect, imageOriginalSize);
-
+        applySelectZoomArea();
         return runMove();
     }).
 
@@ -564,6 +521,54 @@ promise::Promise UiRoiFullImage::runSelectImageArea() {
     });
 }
 
+void UiRoiFullImage::applySelectZoomArea() {
+    if (!impl_->selectStart_) return;
+
+    // 设定父窗口的 zoom_ 和 zoomCenter_ 属性
+    double x = std::min(impl_->selectStart_->x(), impl_->selectEnd_.x());
+    double y = std::min(impl_->selectStart_->y(), impl_->selectEnd_.y());
+    double rx = std::max(impl_->selectStart_->x(), impl_->selectEnd_.x());
+    double ry = std::max(impl_->selectStart_->y(), impl_->selectEnd_.y());
+    impl_->selectStart_ = nullptr;
+
+    QPointF pos{ x, y };
+    QSizeF size{ rx - x, ry - y };
+    QRectF rect{ pos, size };
+    QRectF imageRect = widgetToImage(rect);
+    if (imageRect.width() < ZOOM_MIN_PIXEL)
+        imageRect.setWidth(ZOOM_MIN_PIXEL);
+    if (imageRect.height() < ZOOM_MIN_PIXEL)
+        imageRect.setHeight(ZOOM_MIN_PIXEL);
+
+    //x = imageRect.x();
+    //rx = imageRect.right();
+    //y = imageRect.y();
+    //ry = imageRect.bottom();
+
+    QSizeF imageOriginalSize = imageSize();
+    //if (x < 0) x = 0;
+    //if (rx > imageOriginalSize.width()) rx = imageOriginalSize.width();
+    //if (y < 0) y = 0;
+    //if (ry > imageOriginalSize.height()) ry = imageOriginalSize.height();
+
+    double zoom = std::min(imageOriginalSize.width() / imageRect.width(),
+                           imageOriginalSize.height() / imageRect.height());
+    QPointF zoomCenter = { imageRect.center().x() / imageOriginalSize.width(),
+                           imageRect.center().y() / imageOriginalSize.height() };
+
+    constexpr int MIN_ZOOM_SIZE = 10;
+    if (zoom * imageOriginalSize.width() > MIN_ZOOM_SIZE
+        && zoom * imageOriginalSize.height() > MIN_ZOOM_SIZE
+        && zoomCenter.x() >= 0 && zoomCenter.x() < 1
+        && zoomCenter.y() >= 0 && zoomCenter.y() < 1) {
+        impl_->data_->zoom_ = zoom;
+        impl_->data_->zoomCenter_ = qt2cv(zoomCenter);
+
+        this->update();
+    }
+
+    LOG_INFO("imageRect = {}, imageSize = {}", imageRect, imageOriginalSize);
+}
 
 promise::Promise UiRoiFullImage::Impl::runMenuLayerTool(std::shared_ptr<UiLayerTool> uiLayerTool, const QPoint &pos) {
 
