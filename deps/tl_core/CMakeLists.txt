@@ -10,47 +10,64 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Sql Qml Core Gui Quick QuickWidget
 
 
 set(my_sources
-    utils/lib_export.h
+    include/types/widget.h
+    include/types/image.h
+    src/types/image.cpp
+    src/types/widget.cpp
 
-    ui/layer_manager.cpp
-    ui/layer_manager.h
-    ui/layer_tool.cpp
-    ui/layer_tool.h
-    ui/osd.cpp
-    ui/osd.h
-    ui/osd_area.cpp
-    ui/osd_area.h
-    ui/roi.cpp
-    ui/roi.h
-    ui/roi_area.cpp
-    ui/roi_area.h
-    ui/tl_application.cpp
-    ui/tl_application.h
+    include/ui/color_manager.h
+    include/ui/image_controller.h
+    include/ui/layer_manager.h
+    include/ui/layer_tool.h
+    include/ui/osd.h
+    include/ui/osd_area.h
+    include/ui/roi.h
+    include/ui/roi_area.h
+    include/ui/tl_application.h
+    include/ui/widget_dialog.h
+    src/ui/color_manager.cpp
+    src/ui/image_controller.cpp
+    src/ui/image_controller.ui
+    src/ui/layer_manager.cpp
+    src/ui/layer_tool.cpp
+    src/ui/osd.cpp
+    src/ui/osd_area.cpp
+    src/ui/roi.cpp
+    src/ui/roi_area.cpp
+    src/ui/tl_application.cpp
+    src/ui/widget_dialog.cpp
+    src/ui/widget_dialog.ui
 
-    ui/roi/roi_circle.cpp
-    ui/roi/roi_circle.h
-    ui/roi/roi_freedraw.cpp
-    ui/roi/roi_freedraw.h
-    ui/roi/roi_rectangle.cpp
-    ui/roi/roi_rectangle.h
+    include/ui/roi/roi_circle.h
+    include/ui/roi/roi_ellipse.h
+    include/ui/roi/roi_freedraw.h
+    include/ui/roi/roi_fullimage.h
+    include/ui/roi/roi_label_area.h
+    include/ui/roi/roi_line.h
+    include/ui/roi/roi_rectangle.h
+    src/ui/roi/roi_circle.cpp
+    src/ui/roi/roi_ellipse.cpp
+    src/ui/roi/roi_freedraw.cpp
+    src/ui/roi/roi_fullimage.cpp
+    src/ui/roi/roi_label_area.cpp
+    src/ui/roi/roi_line.cpp
+    src/ui/roi/roi_rectangle.cpp
 
-    ui/osd/osd_circle.cpp
-    ui/osd/osd_circle.h
-    ui/osd/osd_polypoint.cpp
-    ui/osd/osd_polypoint.h
-    ui/osd/osd_rectangle.cpp
-    ui/osd/osd_rectangle.h
+    include/ui/osd/osd_rectangle.h
+    include/ui/osd/osd_polypoint.h
+    include/ui/osd/osd_circle.h
+    src/ui/osd/osd_circle.cpp
+    src/ui/osd/osd_polypoint.cpp
+    src/ui/osd/osd_rectangle.cpp
 
-    main.cpp
-    mainwindow.cpp
-    mainwindow.h
+    include/utils/lib_export.h
 )
 
 set(my_headers ${my_sources})
 list(FILTER my_headers INCLUDE REGEX "\\.h$|\\.hpp")
 
 set(my_includes
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/
 )
 
 set(my_libraries
