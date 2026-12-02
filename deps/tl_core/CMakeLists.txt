@@ -10,8 +10,8 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Sql Qml Core Gui Quick QuickWidget
 
 
 set(my_sources
-    include/types/widget.h
     include/types/image.h
+    include/types/widget.h
     src/types/image.cpp
     src/types/widget.cpp
 
@@ -25,9 +25,10 @@ set(my_sources
     include/ui/roi_area.h
     include/ui/tl_application.h
     include/ui/widget_dialog.h
+    include/ui/zoom_toolbar.h
     src/ui/color_manager.cpp
-    src/ui/image_controller.cpp
     src/ui/image_controller.ui
+    src/ui/image_controller.cpp
     src/ui/layer_manager.cpp
     src/ui/layer_tool.cpp
     src/ui/osd.cpp
@@ -35,8 +36,10 @@ set(my_sources
     src/ui/roi.cpp
     src/ui/roi_area.cpp
     src/ui/tl_application.cpp
-    src/ui/widget_dialog.cpp
     src/ui/widget_dialog.ui
+    src/ui/widget_dialog.cpp
+    src/ui/zoom_toolbar.ui
+    src/ui/zoom_toolbar.cpp
 
     include/ui/roi/roi_circle.h
     include/ui/roi/roi_ellipse.h
@@ -53,9 +56,9 @@ set(my_sources
     src/ui/roi/roi_line.cpp
     src/ui/roi/roi_rectangle.cpp
 
-    include/ui/osd/osd_rectangle.h
-    include/ui/osd/osd_polypoint.h
     include/ui/osd/osd_circle.h
+    include/ui/osd/osd_polypoint.h
+    include/ui/osd/osd_rectangle.h
     src/ui/osd/osd_circle.cpp
     src/ui/osd/osd_polypoint.cpp
     src/ui/osd/osd_rectangle.cpp
