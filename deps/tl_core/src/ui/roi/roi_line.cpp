@@ -268,7 +268,7 @@ UiRoiLine::~UiRoiLine() {
 
 
 bool UiRoiLine::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -395,7 +395,7 @@ void UiRoiLine::Impl::showPosition() {
 }
 
 promise::Promise UiRoiLine::runInitialize() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
 
     impl_->data_->start_ = cv::Point2f(0, 0);
@@ -672,7 +672,7 @@ promise::Promise UiRoiLine::runInitialize() {
 }
 
 promise::Promise UiRoiLine::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
         : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -752,7 +752,7 @@ promise::Promise UiRoiLine::runEdit() {
 }
 
 promise::Promise UiRoiLine::runMove(const QPointF &startPos) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 移动状态
     auto start = impl_->data_->start_;
     auto end = impl_->data_->end_;
@@ -794,7 +794,7 @@ promise::Promise UiRoiLine::runMove(const QPointF &startPos) {
 }
 
 promise::Promise UiRoiLine::runResize(DataProperty<cv::Point2f> &resizePoint) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 尺寸拉伸状态
     return promise::doWhile(PM_LOC, [=, &resizePoint](const promise::DeferLoop &loop) {
         // 抓住鼠标

@@ -448,7 +448,7 @@ UiRoiFreeDraw::~UiRoiFreeDraw() {
 
 
 bool UiRoiFreeDraw::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -603,7 +603,7 @@ void UiRoiFreeDraw::Impl::showPosition() {
 
 // 初始状态，自由绘制
 promise::Promise UiRoiFreeDraw::runInitialize() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
     layerManager->setFocusedLayerTool(this);
 
@@ -780,7 +780,7 @@ promise::Promise UiRoiFreeDraw::runInitialize() {
 
 // 绘制完可编辑状态
 promise::Promise UiRoiFreeDraw::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
         : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -871,8 +871,8 @@ promise::Promise UiRoiFreeDraw::runCornerContextMenu(const QPointF &mousePos, si
         addMenu(actionDelete, [=] {
             return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 erasePoint(cornerIndex);
-                std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
-                if(layerManager)
+                const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                if (layerManager)
                     layerManager->notifyMove(this);
                 defer.resolve(PM_LOC);
             });
@@ -890,7 +890,7 @@ promise::Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, si
             return promise::newPromise(PM_LOC, [=](promise::Defer defer) {
                 QPointF pos = widgetToImage(mousePos);
                 insertPoint(endIndex, pos);
-                std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                 if (layerManager)
                     layerManager->notifyMove(this);
                 defer.resolve(PM_LOC);
@@ -920,18 +920,18 @@ promise::Promise UiRoiFreeDraw::runBorderContextMenu(const QPointF &mousePos, si
                     impl_->moveType_ = 0;
                 }
 
-                std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                 if (layerManager)
                     layerManager->notifyMove(this);
                 defer.resolve(PM_LOC);
-                });
             });
+        });
     });
 }
 
 promise::Promise UiRoiFreeDraw::runMove(const QPointF &mousePos) {
     // 旋转状态
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     //const std::shared_ptr<Attitude> &attitude = impl_->data_->getAttitude0();
     VList<cv::Point2f> oldPoints = impl_->data_->points_;
@@ -999,7 +999,7 @@ promise::Promise UiRoiFreeDraw::runMove(const QPointF &mousePos) {
 
 promise::Promise UiRoiFreeDraw::runResize(const QPointF &mousePos, size_t cornerIndex) {
     // 尺寸拉伸状态
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     //const std::shared_ptr<Attitude> &attitude = impl_->data_->getAttitude0();
     //cv::Point2f oldCorner = cvAddAttitude(impl_->data_->points_[cornerIndex], *attitude);

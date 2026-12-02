@@ -437,7 +437,7 @@ UiRoiRectangle::~UiRoiRectangle() {
 
 
 bool UiRoiRectangle::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -629,7 +629,7 @@ void UiRoiRectangle::Impl::showPosition() {
 
 promise::Promise UiRoiRectangle::runInitialize() {
     PTD;
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
 
     impl_->data_->size_ = cv::Size2f(0, 0);
@@ -794,7 +794,7 @@ promise::Promise UiRoiRectangle::runInitialize() {
 }
 
 promise::Promise UiRoiRectangle::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
         : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -888,7 +888,7 @@ promise::Promise UiRoiRectangle::runEdit() {
 
 promise::Promise UiRoiRectangle::runRotate() {
     // 旋转状态
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         this->widget()->grabMouse(Qt::ClosedHandCursor);
@@ -938,7 +938,7 @@ promise::Promise UiRoiRectangle::runRotate() {
 
 promise::Promise UiRoiRectangle::runMove() {
     // 移动状态
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
         PTD;
@@ -986,7 +986,7 @@ promise::Promise UiRoiRectangle::runMove() {
 
 promise::Promise UiRoiRectangle::runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection) {
     // 尺寸拉伸状态
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     // 获取姿态调整后的位置
     const std::shared_ptr<RoiRectangle> &data = impl_->data_;
@@ -1127,4 +1127,3 @@ promise::Promise UiRoiRectangle::runContextMenu(const QPointF &mousePos, const s
             onMenuCreated(menu, addMenu);
     });
 }
-

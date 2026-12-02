@@ -77,7 +77,7 @@ UiRoiFullImage::UiRoiFullImage(const std::shared_ptr<Roi> &roi)
     //impl_->eventHolder_ += bindDataToObject(&zoomCenter_, &zoomCenter);
 
     impl_->eventHolder_ += impl_->data_->zoom_.onChanged([=] {
-        std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+        const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
         if (layerManager) {
             ImageController *imageController = layerManager->imageController();
             if (imageController) {
@@ -143,7 +143,7 @@ bool RoiFullImage::equals(const Roi& other) const {
 }
 
 promise::Promise UiRoiFullImage::runMoving(const QPointF &startPos) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     QSizeF imageOriginalSize = imageSize();
     QSizeF windowSize = this->widget()->size();
@@ -307,7 +307,7 @@ static void getCursorShape(
 
 
 promise::Promise UiRoiFullImage::runMove() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->setCursor(Qt::ArrowCursor);
     impl_->data_->isInitialized_ = true;
     impl_->selectStart_ = nullptr;
@@ -396,7 +396,7 @@ promise::Promise UiRoiFullImage::runMove() {
 
 
 promise::Promise UiRoiFullImage::runSelectingImageArea(const QPointF &startPos) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     //QSizeF imageOriginalSize = imageSize();
     //QSizeF windowSize = this->widget()->size();
@@ -453,7 +453,7 @@ promise::Promise UiRoiFullImage::runSelectingImageArea(const QPointF &startPos) 
 
 
 promise::Promise UiRoiFullImage::runSelectImageArea() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->setCursor(Qt::CrossCursor);
     impl_->selectStart_ = nullptr;
 
@@ -569,7 +569,7 @@ promise::Promise UiRoiFullImage::Impl::runMenuLayerTool(std::shared_ptr<UiLayerT
 
     return promise::delay(0).then(PM_LOC, [=] {
 
-        //std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
+        //const std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
         QMenu *menu = new QMenu(thiz_->widget());
         menu->setLayoutDirection(Qt::LeftToRight);
         std::shared_ptr<std::vector<std::function<promise::Promise()>>> getPromises = std::make_shared<std::vector<std::function<promise::Promise()>>>();
@@ -619,7 +619,7 @@ promise::Promise UiRoiFullImage::Impl::runMenuLayerTool(std::shared_ptr<UiLayerT
             QAction *actionToggleLayerInfo = menu->addAction(QIcon(QPixmap(":/icons/layer_info.png")), QObject::tr("show / hide layer information window"));
             actionToggleLayerInfo->setObjectName("actionToggleLayerInfo");
             addMenu(actionToggleLayerInfo, [=] {
-                std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
+                const std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
                 if (layerManager) {
                     ImageController *imageController = layerManager->imageController();
                     if (imageController) {
@@ -661,7 +661,6 @@ promise::Promise UiRoiFullImage::Impl::runMenuLayerTool(std::shared_ptr<UiLayerT
     });
 }
 
-
 promise::Promise UiRoiFullImage::Impl::runMenu(const QPoint &pos) {
 
     return promise::delay(0).then(PM_LOC, [=] {
@@ -669,7 +668,7 @@ promise::Promise UiRoiFullImage::Impl::runMenu(const QPoint &pos) {
         std::weak_ptr<Widget> wWidget;
         std::map<std::weak_ptr<Roi>, QColor> oldColors;
 
-        std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
+        const std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
         ImageController *imageController = layerManager->imageController();
         if (imageController) {
             auto widget = imageController->getWidget();
@@ -817,7 +816,7 @@ promise::Promise UiRoiFullImage::Impl::runMenu(const QPoint &pos) {
 
 
 void UiRoiFullImage::initialize() {
-    auto layerManger = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManger = layerManager_.lock();
     if (layerManger) {
         ImageController *imageController = layerManger->imageController();
         if (imageController) {
@@ -868,8 +867,7 @@ bool UiRoiFullImage::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirect
 }
 
 void UiRoiFullImage::Impl::showPosition(const cv::Point2f *pos) {
-
-    auto getZoom = [=] {
+    const auto getZoom = [=] {
         QSizeF imageOriginalSize = thiz_->imageSize();
         QSizeF windowSize = thiz_->widget()->size();
         QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
@@ -884,67 +882,71 @@ void UiRoiFullImage::Impl::showPosition(const cv::Point2f *pos) {
         return fmt::format("{}={}%", tr("zoom"), (int)(zoom + 0.5));
     };
 
-
-    auto getText = [=] {
-        if (pos == nullptr)
+    const auto getText = [=] {
+        if (pos == nullptr) {
             return getZoom();
+        }
 
         std::string text = fmt::format("{}={:.3f}", tr("pos"), *pos);
 
         std::shared_ptr<Image> image = thiz_->getImage();
-        if (image) {
-            cv::Mat mat = image->image_.get();
-            if (!mat.empty()) {
-                // 亚像素坐标转变整数坐标
-                int x = (int)pos->x;
-                int y = (int)pos->y;
-                int w = mat.cols;
-                int h = mat.rows;
+        if (!image) {
+            return text;
+        }
+        cv::Mat mat = image->image_.get();
+        if (mat.empty()) {
+            return text;
+        }
 
-                text += fmt::format(", {}=[{},{}]", tr("image"), w, h);
-                text += ", " + getZoom();
+        // 亚像素坐标转变整数坐标
+        int x = (int)pos->x;
+        int y = (int)pos->y;
+        int w = mat.cols;
+        int h = mat.rows;
 
-                if (x >= 0
-                    && x < w
-                    && y >= 0
-                    && y < h) {
-                    cv::Point p{ x,y };
+        text += fmt::format(", {}=[{},{}]", tr("image"), w, h);
+        text += ", " + getZoom();
 
-                    switch (mat.type()) {
-                    case CV_8UC1: {
-                        // 单通道图像，认为是8位灰度图
-                        uint8_t gray = mat.at<uint8_t>({ x,y });
-                        text += fmt::format(", {}= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> {}",
-                            tr("gray"),
-                            gray, gray, gray,
-                            gray);
-                        break;
-                    }
-                    case  CV_8UC3: {
-                        // 3通道图像，认为是24位BGR
-                        const cv::Vec3b &v = mat.at<cv::Vec3b>({ x,y });
-                        uint8_t b = v[0];
-                        uint8_t g = v[1];
-                        uint8_t r = v[2];
-                        text += fmt::format(", rgb= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> [{},{},{}]",
-                            r, g, b,
-                            r, g, b);
-                        break;
-                    }
-                    case CV_8UC4: {
-                        // 4通道图像，认为是32位BGRA
-                        const cv::Vec4b &v = mat.at<cv::Vec4b>({ x,y });
-                        uint8_t b = v[0];
-                        uint8_t g = v[1];
-                        uint8_t r = v[2];
-                        uint8_t a = v[3];
-                        text += fmt::format(", rgba= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> [{},{},{},{}]",
-                            r, g, b,
-                            r, g, b, a);
-                        break;
-                    }
-                    }
+        if (x >= 0
+            && x < w
+            && y >= 0
+            && y < h) {
+            cv::Point p{ x,y };
+
+            switch (mat.type()) {
+                case CV_8UC1: {
+                    // 单通道图像，认为是8位灰度图
+                    uint8_t gray = mat.at<uint8_t>({ x,y });
+                    text += fmt::format(", {}= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> {}",
+                        tr("gray"),
+                        gray, gray, gray,
+                        gray);
+                    break;
                 }
+                case  CV_8UC3: {
+                    // 3通道图像，认为是24位BGR
+                    const cv::Vec3b &v = mat.at<cv::Vec3b>({ x,y });
+                    uint8_t b = v[0];
+                    uint8_t g = v[1];
+                    uint8_t r = v[2];
+                    text += fmt::format(", rgb= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> [{},{},{}]",
+                        r, g, b,
+                        r, g, b);
+                    break;
+                }
+                case CV_8UC4: {
+                    // 4通道图像，认为是32位BGRA
+                    const cv::Vec4b &v = mat.at<cv::Vec4b>({ x,y });
+                    uint8_t b = v[0];
+                    uint8_t g = v[1];
+                    uint8_t r = v[2];
+                    uint8_t a = v[3];
+                    text += fmt::format(", rgba= <font style='background-color:rgb({},{},{})'>&nbsp;&nbsp;&nbsp;&nbsp;</font> [{},{},{},{}]",
+                        r, g, b,
+                        r, g, b, a);
+                    break;
+                }
+                default: break;
             }
         }
 

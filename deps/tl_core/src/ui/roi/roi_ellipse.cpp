@@ -394,7 +394,7 @@ UiRoiEllipse::~UiRoiEllipse() {
 
 
 bool UiRoiEllipse::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -535,7 +535,7 @@ void UiRoiEllipse::Impl::showPosition() {
 }
 
 promise::Promise UiRoiEllipse::runInitialize() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
     impl_->data_->xRadius_ = (0);
     impl_->data_->yRadius_ = (0);
@@ -686,7 +686,7 @@ promise::Promise UiRoiEllipse::runInitialize() {
 }
 
 promise::Promise UiRoiEllipse::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
         : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -777,7 +777,7 @@ promise::Promise UiRoiEllipse::runEdit() {
 }
 
 promise::Promise UiRoiEllipse::runRotate() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 旋转状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
@@ -831,7 +831,7 @@ promise::Promise UiRoiEllipse::runRotate() {
 }
 
 promise::Promise UiRoiEllipse::runMove() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 移动状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
@@ -873,7 +873,7 @@ promise::Promise UiRoiEllipse::runMove() {
 }
 
 promise::Promise UiRoiEllipse::runResize(const Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 尺寸拉伸状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标

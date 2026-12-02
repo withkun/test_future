@@ -2,8 +2,7 @@
 #include "ui/layer_manager.h"
 #include "utils/log.h"
 #include "utils/qt_utils.h"
-#include "ui/image_controller.h"
-#include <QMenu>
+
 #include <QColorDialog>
 
 
@@ -105,7 +104,7 @@ UiLayerTool::~UiLayerTool() {
     LOG_DEBUG("delete UiLayerTool = {}", this);
     close();
 
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager) {
         QEvent destroyEvent(QEvent::Destroy);
         layerManager->eventFilter(this, &destroyEvent);
@@ -119,7 +118,7 @@ std::shared_ptr<LayerManager> UiLayerTool::layerManager() const {
 void UiLayerTool::setLayerManager(std::weak_ptr<LayerManager> layerManager) {
     this->remove();
     layerManager_ = layerManager;
-    std::shared_ptr<LayerManager> newLayerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> newLayerManager = layerManager_.lock();
 
     if (newLayerManager != nullptr) {
         //size_t s0 = newLayerManager->layerTools().size();
@@ -137,18 +136,18 @@ void UiLayerTool::close() {
 }
 
 void UiLayerTool::remove() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager)
         layerManager->remove(this);
 }
 
 bool UiLayerTool::isValid() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return layerManager != nullptr && layerManager->isValid(this);
 }
 
 void UiLayerTool::update() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager)
         layerManager->update();
 }
@@ -304,7 +303,7 @@ void UiLayerTool::setPenStyle(QPen *pen, const QColor &color, double width) {
     pen->setBrush(brush);
     pen->setColor(color);
 
-    auto layerManager = this->layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = this->layerManager_.lock();
     if (layerManager && !layerManager->isEditable()) {
         // 不可编辑的
         if (this->data_->isFirstInArray_) {
@@ -347,7 +346,7 @@ void UiLayerTool::setPenStyle(QPen *pen, const QColor &color, double width) {
 QColor UiLayerTool::allocateColor(const QColor &color, int index) {
     if (color.isValid()) return color;
 
-    auto layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager)
         return layerManager->allocateColor(this, color, index);
     else
@@ -371,7 +370,7 @@ promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
         if (!thiz) return;
 
         //设定到层分配器
-        auto layerManager = thiz->layerManager_.lock();
+        const std::shared_ptr<LayerManager> layerManager = thiz->layerManager_.lock();
         if (!layerManager) return;
         layerManager->colorManager().reserveColor(color, thiz->layerName_, thiz->data_->toolClassName(), index);
 
@@ -422,7 +421,7 @@ promise::Promise UiLayerTool::runDispText(const QStringList& texts) {
 
 void UiLayerTool::setAutoColor(int index) {
     //设定到层分配器
-    auto layerManager = this->layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = this->layerManager_.lock();
     if (!layerManager) return;
     layerManager->colorManager().reserveColor(QColor(), this->layerName_, this->data_->toolClassName(), index);
 
@@ -464,19 +463,19 @@ promise::Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
 }
 
 QWidget *UiLayerTool::widget() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return (layerManager != nullptr ? layerManager->widget() : nullptr);
 }
 
 // 获取所属窗口当前的图片
 std::shared_ptr<Image> UiLayerTool::getImage() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return (layerManager != nullptr ? layerManager->getImage() : nullptr);
 }
 
 // 图像分辨率
 QSizeF UiLayerTool::imageSize() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager != nullptr)
         return layerManager->imageSize();
     return QSizeF(0, 0);
@@ -484,7 +483,7 @@ QSizeF UiLayerTool::imageSize() const {
 
 // 图像放大倍数
 double UiLayerTool::imageZoom() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager != nullptr)
         return layerManager->imageZoom();
     return 1;
@@ -492,14 +491,14 @@ double UiLayerTool::imageZoom() const {
 
 // 图像放大区域中心在整体图像的位置（比例 0 - 1）
 QPointF UiLayerTool::imageZoomCenter() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager != nullptr)
         return layerManager->imageZoomCenter();
     return QPointF(0.5, 0.5);
 }
 
 QSizeF UiLayerTool::widgetSize() const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager != nullptr)
         return layerManager->widgetSize();
     return QSizeF(0, 0);
@@ -508,14 +507,14 @@ QSizeF UiLayerTool::widgetSize() const {
 
 // 窗口坐标转成图像坐标
 QPointF UiLayerTool::widgetToImage(const QPointF &pos) const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager) return layerManager->widgetToImage(pos);
     else return pos;
 }
 
 // 图像坐标转成窗口坐标
 QPointF UiLayerTool::imageToWidget(const QPointF &pos) const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager) return layerManager->imageToWidget(pos);
     else return pos;
 }
@@ -556,21 +555,21 @@ QRectF UiLayerTool::imageToWidget(const QRectF &rect) const {
 
 // 窗口距离转成图像距离
 double UiLayerTool::widgetToImage(double size) const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager) return layerManager->widgetToImage(size);
     else return size;
 }
 
 // 图像距离转成窗口距离
 double UiLayerTool::imageToWidget(double size) const {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (layerManager) return layerManager->imageToWidget(size);
     else return size;
 }
 
 // 获取对应的状态显示栏
 QStatusBar *UiLayerTool::statusBar() {
-    auto layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager) return nullptr;
     return layerManager->statusBar();
 }

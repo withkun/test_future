@@ -365,7 +365,7 @@ UiRoiLabelArea::~UiRoiLabelArea() {
 
 
 bool UiRoiLabelArea::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -548,7 +548,7 @@ void UiRoiLabelArea::Impl::showPosition() {
 
 promise::Promise UiRoiLabelArea::runInitialize() {
     PTD;
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
     impl_->data_->size_ = cv::Size2f(0, 0);
     impl_->data_->center_ = cv::Point2f(0, 0);
@@ -701,8 +701,7 @@ promise::Promise UiRoiLabelArea::runInitialize() {
 }
 
 promise::Promise UiRoiLabelArea::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
-
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
 
     auto runEditOne = [=] {
         return layerManager->listenEvents(PM_LOC, this,
@@ -796,7 +795,7 @@ promise::Promise UiRoiLabelArea::runEdit() {
 }
 
 promise::Promise UiRoiLabelArea::runRotate() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 抓住鼠标
     this->widget()->grabMouse(Qt::ClosedHandCursor);
 
@@ -838,7 +837,7 @@ promise::Promise UiRoiLabelArea::runRotate() {
 }
 
 promise::Promise UiRoiLabelArea::runMove() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 抓住鼠标
     PTD;
     this->widget()->grabMouse(Qt::SizeAllCursor);
@@ -880,7 +879,7 @@ promise::Promise UiRoiLabelArea::runMove() {
 }
 
 promise::Promise UiRoiLabelArea::runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 尺寸拉伸状态
 
     // 获取姿态调整后的位置

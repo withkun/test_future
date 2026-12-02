@@ -162,7 +162,7 @@ promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::funct
     std::weak_ptr<Roi> wData = std::dynamic_pointer_cast<Roi>(this->data_);
     return promise::delay(0).then(PM_LOC, [=] {
 
-        //std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+        //const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
         QMenu *menu = new QMenu(this->widget());
         menu->setLayoutDirection(Qt::LeftToRight);
         std::shared_ptr<std::vector<std::function<promise::Promise()>>> getPromises = std::make_shared<std::vector<std::function<promise::Promise()>>>();
@@ -195,7 +195,7 @@ promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::funct
                         int res = QMessageBox::question(this->widget(), "", QObject::tr("Remove the ROI (%1)?")
                                                         .arg(QString::fromStdString(data->text_)));
                         if (res == QMessageBox::Yes) {
-                            std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                            const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                             if (layerManager) {
                                 auto onScopeExit = layerManager->layerTools().scopedTriggerSource(Widget::kFromConfigRois);
                                 layerManager->remove(this);
@@ -211,7 +211,7 @@ promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::funct
             actionEditRoiText->setObjectName("actionEditRoiText");
             addMenu(actionEditRoiText, [=] {
                 // 进入文字编辑模式
-                std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                 if (layerManager) {
                     layerManager->setFocusedLayerTool(this);
                     return runModifyText(mousePos).finally(PM_LOC, [=]() {layerManager->setFocusedLayerTool(nullptr); });
@@ -242,7 +242,7 @@ promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::funct
             QAction *actionToggleLayerInfo = menu->addAction(QIcon(QPixmap(":/icons/layer_info.png")), QObject::tr("show / hide layer information window"));
             actionToggleLayerInfo->setObjectName("actionToggleLayerInfo");
             addMenu(actionToggleLayerInfo, [=] {
-                std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+                const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
                 if (layerManager) {
                     ImageController *imageController = layerManager->imageController();
                     if (imageController) {

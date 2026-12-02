@@ -513,7 +513,7 @@ UiRoiCircle::~UiRoiCircle() {
 }
 
 bool UiRoiCircle::isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     if (!layerManager || layerManager->isLayerToolDisabled(this))
         return false;
 
@@ -752,7 +752,7 @@ void UiRoiCircle::Impl::showPosition() {
 }
 
 promise::Promise UiRoiCircle::runInitialize() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     this->widget()->grabMouse(Qt::CrossCursor);
 
     impl_->data_->radialDirection_ = RoiCircle::kDirectionInner;
@@ -903,7 +903,7 @@ promise::Promise UiRoiCircle::runInitialize() {
 }
 
 promise::Promise UiRoiCircle::runEdit() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     return pendingTask_ = (data_->isRef_ || this->isReadonly_)
         ? promise::newPromise(PM_LOC)
         : promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -1033,7 +1033,7 @@ promise::Promise UiRoiCircle::runEdit() {
 }
 
 promise::Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
-    std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
 
     // 旋转状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
@@ -1092,7 +1092,7 @@ promise::Promise UiRoiCircle::Impl::runDragPie(int pieIndex) {
 }
 
 promise::Promise UiRoiCircle::runRotate() {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 旋转状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
@@ -1142,7 +1142,7 @@ promise::Promise UiRoiCircle::runRotate() {
 }
 
 promise::Promise UiRoiCircle::Impl::runMove(const cv::Point2f &centerOffset) {
-    std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = thiz_->layerManager_.lock();
     // 移动状态
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
         // 抓住鼠标
@@ -1189,7 +1189,7 @@ promise::Promise UiRoiCircle::runMove() {
 }
 
 promise::Promise UiRoiCircle::runResize(const Qt::CursorShape &mouseDirection, bool isOnOuterBorder) {
-    std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
+    const std::shared_ptr<LayerManager> layerManager = layerManager_.lock();
     // 尺寸拉伸状态
     std::shared_ptr<bool> sIsOnOuterBorder = std::make_shared<bool>(isOnOuterBorder);
     return promise::doWhile(PM_LOC, [=](const promise::DeferLoop &loop) {
