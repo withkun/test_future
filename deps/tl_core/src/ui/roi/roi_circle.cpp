@@ -33,11 +33,11 @@ class UiRoiCircle::Impl {
 public:
     Impl(UiRoiCircle *thiz) : thiz_(thiz) {}
 
-    UiRoiCircle                   *thiz_;
-    std::shared_ptr<RoiCircle>     data_;               // 数据对象
-    std::shared_ptr<QPointF>       movingStartPoint_;   // 初始移动起点
-    std::shared_ptr<QRectF>        textRect_;           // 文本显示的位置
-    EventHolder                    eventHolder_;        // 数据绑定句柄
+    UiRoiCircle                    *thiz_;
+    std::shared_ptr<RoiCircle>      data_;              // 数据对象
+    std::shared_ptr<QPointF>        movingStartPoint_;  // 初始移动起点
+    std::shared_ptr<QRectF>         textRect_;          // 文本显示的位置
+    EventHolder                     eventHolder_;       // 数据绑定句柄
 
     bool isOnHotSpot_rotate(const QPointF &pos) const;
     bool isOnHotSpot_center(const QPointF &pos) const;
@@ -62,7 +62,6 @@ static double getRotateHandleRadian(RoiCircle &roiCircle) {
         return M_PI * 2 - (M_PI * 2 - pieRadian) * 2 / 3;
     }
 }
-
 
 // 圆周位置转成鼠标图标呈现的角度
 static Qt::CursorShape radianToDirection(double radian) {

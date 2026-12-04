@@ -57,10 +57,12 @@ public:
     // 运行状态机
     virtual promise::Promise runInitialize() override; // 初始状态，自由绘制
     virtual promise::Promise runEdit() override;       // 绘制完可编辑状态
-    promise::Promise runRotate();                      // 旋转状态
-    promise::Promise runMove();                        // 移动状态
-    promise::Promise runResize(const Qt::CursorShape &mouseDirection); // 尺寸拉伸状态
+
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override; // 右键菜单
+
+    promise::Promise runMove();                        // 移动状态
+    promise::Promise runRotate();                      // 旋转状态
+    promise::Promise runResize(const Qt::CursorShape &mouseDirection); // 尺寸拉伸状态
 
 private:
     friend struct EXPORTED RoiEllipse;

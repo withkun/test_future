@@ -64,6 +64,7 @@ public:
     promise::Promise runMove();                        // 移动状态
     promise::Promise runRotate();                      // 旋转状态
     promise::Promise runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection);   // 尺寸拉伸状态
+
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override; // 右键菜单
 
 private:

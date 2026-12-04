@@ -42,7 +42,7 @@ struct EXPORTED UiRoiFullImage : public UiRoi {
     Q_OBJECT
 public:
     UiRoiFullImage(const std::shared_ptr<Roi> &roi);
-    ~UiRoiFullImage();
+    ~UiRoiFullImage() override;
 
     void initialize();
     void paint(QPainter &qp, bool isDrawHotSpot) override;
@@ -55,10 +55,10 @@ public:
     static QPointF adjustZoomCenter(const QPointF &center, double zoom);
 
 private:
-    // 不用的函数
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual promise::Promise runInitialize() override; // 初始状态
     virtual promise::Promise runEdit() override;
+
     promise::Promise runMoving(const QPointF &startPos);             // 移动中状态
     promise::Promise runSelectingImageArea(const QPointF &startPos); // 选择中状态
 
@@ -69,4 +69,3 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 #endif
-

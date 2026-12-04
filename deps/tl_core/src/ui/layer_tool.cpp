@@ -351,6 +351,8 @@ QColor UiLayerTool::allocateColor(const QColor &color, int index) {
 
 
 promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
+    Q_UNUSED(mousePos);
+
     // 新建颜色选择对话框
     QColorDialog *colorDialog = new QColorDialog(this->widget());
 
@@ -365,7 +367,7 @@ promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
         std::shared_ptr<UiLayerTool> thiz = wThiz.lock();
         if (!thiz) return;
 
-        //设定到层分配器
+        // 设定到层分配器
         const std::shared_ptr<LayerManager> layerManager = thiz->layerManager_.lock();
         if (!layerManager) return;
         layerManager->colorManager().reserveColor(color, thiz->layerName_, thiz->data_->toolClassName(), index);
@@ -385,7 +387,7 @@ promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
             }
         }
 
-        //设定到层分配器
+        // 设定到层分配器
         DataProperty<QColor> &colorProperty = thiz->data_->getColorProperty(index);
         colorProperty = color;
     };
@@ -394,7 +396,6 @@ promise::Promise UiLayerTool::runSetColor(const QPointF &mousePos, int index) {
         applyColor(colorDialog->currentColor());
     });
 
-    QPointF pos = mousePos;
     int res = colorDialog->exec();
     if (res == QColorDialog::Accepted) {
         applyColor(colorDialog->currentColor());

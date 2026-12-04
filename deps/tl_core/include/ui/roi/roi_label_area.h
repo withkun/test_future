@@ -47,7 +47,7 @@ struct UiRoiLabelArea : public UiRoi {
     Q_OBJECT
 public:
     UiRoiLabelArea(const std::shared_ptr<Roi> &roi);
-    virtual ~UiRoiLabelArea();
+    ~UiRoiLabelArea() override;
 
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;

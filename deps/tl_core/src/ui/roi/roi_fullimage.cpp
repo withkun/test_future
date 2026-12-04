@@ -54,21 +54,22 @@ bool RoiFullImage::contains(const cv::Point2f &) const {
 class UiRoiFullImage::Impl {
 public:
     Impl(UiRoiFullImage *thiz) : thiz_(thiz) {}
-    UiRoiFullImage *thiz_;
-    std::shared_ptr<RoiFullImage>     data_;        // 数据对象
-    std::shared_ptr<QPointF>          selectStart_; // 选择开始位置（相对于父窗口的位置）
-    QPointF                           selectEnd_;   // 选择结束位置（相对于父窗口的位置）
-    EventHolder                       eventHolder_; // 数据绑定句柄
-    EventHolder                       eventHolder2_; // 事件句柄
+
+    UiRoiFullImage                     *thiz_;
+    std::shared_ptr<RoiFullImage>       data_;              // 数据对象
+    std::shared_ptr<QPointF>            selectStart_;       // 选择开始位置（相对于父窗口的位置）
+    QPointF                             selectEnd_;         // 选择结束位置（相对于父窗口的位置）
+    EventHolder                         eventHolder_;       // 数据绑定句柄
+    EventHolder                         eventHolder2_;      // 事件句柄
 
     void showPosition(const cv::Point2f *pos);
+
     promise::Promise runMenuLayerTool(std::shared_ptr<UiLayerTool> uiLayerTool, const QPoint &pos);  // 层工具的菜单
     promise::Promise runMenu(const QPoint &pos);  // 默认的菜单
 };
 
 UiRoiFullImage::UiRoiFullImage(const std::shared_ptr<Roi> &roi)
-    : UiRoi(roi)
-    , impl_(new Impl(this)) {
+    : UiRoi(roi), impl_(new Impl(this)) {
     impl_->selectStart_ = nullptr; // 初始移动起点
     impl_->selectEnd_ = QPointF(0, 0);
 
@@ -149,18 +150,17 @@ promise::Promise UiRoiFullImage::runMoving(const QPointF &startPos) {
     QPointF oldImageZoomCenter = imageZoomCenter();
     double oldZoom = imageZoom();
     // 计算在旧的图像中的位置
-    auto oldWidgetToImage = [=](const QPointF &pos) {
+    const auto oldWidgetToImage = [=](const QPointF &pos) {
         QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
-        ::getZoomRect(imageOriginalSize,
-            windowSize,
-            oldImageZoomCenter,
-            oldZoom,
-            nullptr,
-            nullptr,
-            &fullViewRect);
+        getZoomRect(imageOriginalSize,
+                    windowSize,
+                    oldImageZoomCenter,
+                    oldZoom,
+                    nullptr,
+                    nullptr,
+                    &fullViewRect);
 
-        const QPointF &imagePos = ::widgetToImage(fullViewRect, imageOriginalSize, pos);
-        return imagePos;
+        return ::widgetToImage(fullViewRect, imageOriginalSize, pos);
     };
 
     const QPointF &imageStartPos = oldWidgetToImage(startPos);

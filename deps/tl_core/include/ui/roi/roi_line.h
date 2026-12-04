@@ -47,7 +47,7 @@ struct UiRoiLine : public UiRoi {
     Q_OBJECT
 public:
     UiRoiLine(const std::shared_ptr<Roi> &roi);
-    virtual ~UiRoiLine();
+    ~UiRoiLine() override;
 
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
@@ -57,9 +57,6 @@ public:
     virtual promise::Promise runEdit() override;       // 绘制完可编辑状态
 
     promise::Promise runMove(const QPointF &startPos); // 移动状态
-
-    // 尺寸拉伸状态
-    // 参数 resizePoint:  被拉伸的点
     promise::Promise runResize(DataProperty<cv::Point2f> &resizePoint);
 
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override; // 右键菜单
@@ -68,6 +65,4 @@ private:
     class Impl;
     std::unique_ptr<Impl> impl_;
 };
-
 #endif
-

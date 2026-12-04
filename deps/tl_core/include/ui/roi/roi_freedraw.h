@@ -50,19 +50,19 @@ public:
     UiRoiFreeDraw(const std::string &roiType, const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiFreeDraw();
 
-    virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
-    virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
-
     // 运行状态机
     virtual promise::Promise runInitialize() override;                       // 初始状态，自由绘制
     virtual promise::Promise runEdit() override;                             // 绘制完可编辑状态
+
+    virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
+    virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
+
     promise::Promise runMove(const QPointF &mousePos);                       // 移动状态
     promise::Promise runResize(const QPointF &mousePos, size_t cornerIndex); // 尺寸拉伸状态
-    promise::Promise runCornerContextMenu(const QPointF &mousePos,           // 点击连接点时的弹出菜单处理
-                                          size_t cornerIndex);
+
+    promise::Promise runCornerContextMenu(const QPointF &mousePos, size_t cornerIndex); // 点击连接点时的弹出菜单处理
     promise::Promise runBorderContextMenu(const QPointF &mousePos,           // 点击边框的弹出菜单处理
-                                          size_t startIndex,
-                                          size_t endIndex);
+                                          size_t startIndex, size_t endIndex);
 
     // 数据get/set
     void setPoint(size_t offset, const QPointF &point);
@@ -75,5 +75,4 @@ private:
     class Impl;
     std::unique_ptr<Impl> impl_;
 };
-
 #endif

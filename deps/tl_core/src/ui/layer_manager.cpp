@@ -54,35 +54,35 @@ public:
     GlobalListenerItr listenerMouseButtonRelease_;
     GlobalListenerItr listneerMouseButtonDblClick_;
 
-    VMap<std::shared_ptr<UiLayerTool>> layerTools_;  // UiLayerTool列表(key为层名，允许重复)
+    VMap<std::shared_ptr<UiLayerTool>> layerTools_;     // UiLayerTool列表(key为层名，允许重复)
 
-    promise::Promise initializingTask_;              // 正在初始绘制中的UiLayerTool任务
-    std::shared_ptr<UiLayerTool> focusedLayerTool_;  // 当前获取焦点（并且处理中的）UiLayerTool
+    promise::Promise    initializingTask_;              // 正在初始绘制中的UiLayerTool任务
+    std::shared_ptr<UiLayerTool> focusedLayerTool_;     // 当前获取焦点（并且处理中的）UiLayerTool
 
-    QWidget *widget_;                                // 关联的窗口对象（widget_ 和 painter_ 二选一）
-    QPainter *painter_;                              // 关联的绘图对象（widget_ 和 painter_ 二选一）
-    ImageController *imageController_;               // widget_的父ImageController窗口（仅选widget_时有效）
-    QSize     imageSize_;                            // 当选用painter_时，指定原始图像的大小（以便和OSD/ROI坐标对齐）
-    QSizeF    painterSize_;                          // 当选用painter_时，绘图区域的大小
+    QWidget            *widget_{nullptr};               // 关联的窗口对象（widget_ 和 painter_ 二选一）
+    QPainter           *painter_{nullptr};              // 关联的绘图对象（widget_ 和 painter_ 二选一）
+    ImageController    *imageController_{nullptr};      // widget_的父ImageController窗口（仅选widget_时有效）
+    QSize               imageSize_;                     // 当选用painter_时，指定原始图像的大小（以便和OSD/ROI坐标对齐）
+    QSizeF              painterSize_;                   // 当选用painter_时，绘图区域的大小
 
-    int updateCount_;
-    std::chrono::steady_clock::time_point updateTime_;    // 上一次更新时间
-    QExTimerHandler deferUpdateTimer_;                    // 延迟更新
+    int                 updateCount_{0};
+    std::chrono::steady_clock::time_point updateTime_;  // 上一次更新时间
+    QExTimerHandler     deferUpdateTimer_;              // 延迟更新
 
-    bool isEditable_;                                // 是否可编辑窗口
-    std::atomic<bool> disableUpdateGui_;             // 是否禁止更新关联的窗口对象
+    bool                isEditable_{false};             // 是否可编辑窗口
+    std::atomic<bool>   disableUpdateGui_;              // 是否禁止更新关联的窗口对象
 
 
     // 即将删除的对象
     std::map<std::shared_ptr<UiLayerTool>, VMap<std::shared_ptr<UiLayerTool>>::iterator> aboutToRemoves_;
-    std::atomic<bool> isRemoving_;
+    std::atomic<bool>   isRemoving_;
     size_t completeRemove(bool isRemoving);
 
     // 关闭所有层
     void closeAllLayers();
 
     // 颜色分配器
-    ColorManager colorManager_;
+    ColorManager        colorManager_;
 };
 
 
@@ -185,7 +185,6 @@ LayerManager::LayerManager()
 
 LayerManager::~LayerManager() {
     close();
-    //clearLoopTask();
 
     // 先保存到临时变量，再清除 layerTools_
     // 避免内部的layerTool析构时，再次调用到layerTools_结构
@@ -657,7 +656,7 @@ QSizeF LayerManager::widgetSize() const {
 
 // 窗口坐标转成图像坐标
 QPointF LayerManager::widgetToImage(const QPointF &pos) const {
-    QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
+    QRectF fullViewRect;     // 图像全图区域: 相对于窗口显示的位置和大小
     QSizeF imageOriginalSize = imageSize();
     getZoomRect(imageOriginalSize,
         widgetSize(),
@@ -673,7 +672,7 @@ QPointF LayerManager::widgetToImage(const QPointF &pos) const {
 
 // 图像坐标转成窗口坐标
 QPointF LayerManager::imageToWidget(const QPointF &pos) const {
-    QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
+    QRectF fullViewRect;     // 图像全图区域: 相对于窗口显示的位置和大小
     QSizeF imageOriginalSize = imageSize();
     getZoomRect(imageOriginalSize,
         widgetSize(),
@@ -723,7 +722,7 @@ QRectF LayerManager::imageToWidget(const QRectF &rect) const {
 
 // 窗口距离转成图像距离
 double LayerManager::widgetToImage(double size) const {
-    QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
+    QRectF fullViewRect;     // 图像全图区域: 相对于窗口显示的位置和大小
     QSizeF imageOriginalSize = imageSize();
     getZoomRect(imageOriginalSize,
         widgetSize(),
@@ -738,7 +737,7 @@ double LayerManager::widgetToImage(double size) const {
 
 // 图像距离转成窗口距离
 double LayerManager::imageToWidget(double size) const {
-    QRectF fullViewRect;     // 图像全图区域：相对于窗口显示的位置和大小
+    QRectF fullViewRect;     // 图像全图区域: 相对于窗口显示的位置和大小
     QSizeF imageOriginalSize = imageSize();
     getZoomRect(imageOriginalSize,
         widgetSize(),
