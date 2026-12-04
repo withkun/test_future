@@ -119,9 +119,9 @@ private:
 class EXPORTED Snapshot
     : public std::enable_shared_from_this<Snapshot> {
 public:
-    hi_safe<cv::Mat> image_;
-    float zoom_;
-    QSize maxSize_;
+    hi_safe<cv::Mat>    image_;
+    float               zoom_{1.};
+    QSize               maxSize_;
     std::shared_ptr<LayerManager> layerManager_;
     bool save(const QString &fileName, const char *format = nullptr, int quality = -1);
 };

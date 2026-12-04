@@ -91,7 +91,6 @@ UiRoiFullImage::~UiRoiFullImage() {
     impl_->eventHolder_.clear();
 }
 
-
 void UiRoiFullImage::paint(QPainter &qp, bool isDrawHotSpot) {
     if (impl_->data_ && impl_->data_->isInitialized_)
         impl_->data_->paint(*this, qp, true, (isDrawHotSpot && !impl_->selectStart_));

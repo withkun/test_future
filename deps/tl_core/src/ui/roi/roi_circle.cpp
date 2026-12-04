@@ -144,10 +144,10 @@ std::pair<cv::Mat, cv::RotatedRect> RoiCircle::roiImage(const cv::Mat &inputImag
         inputImage,
         rect,
         patchBgra,
-        (tryInPlace || isMarginTransparent) // 补充边界透明时，一定可以先在原图上构建而不影响原图
+        (tryInPlace || isMarginTransparent) // 补充边界透明时, 一定可以先在原图上构建而不影响原图
     );
 
-    auto cropped = ret.first;
+    cv::Mat &cropped = ret.first;
 
     if (cropped.empty() || !isMarginTransparent)
         return ret;
@@ -163,7 +163,6 @@ std::pair<cv::Mat, cv::RotatedRect> RoiCircle::roiImage(const cv::Mat &inputImag
 
     // 定义圆参数
     cv::Point center(cropped.cols / 2, cropped.rows / 2);
-    double angle = 0;
     cv::Scalar color(255, 255, 255, 255); // 填充颜色，白色
     int thickness = -1; // 填充圆
 
@@ -378,11 +377,11 @@ void RoiCircle::paint(UiRoi &uiRoi, QPainter &qp, bool isFirstInGroup, bool isDr
 
         // 画扇形拖拽点
         QPointF piePos = { center.x() + maxRadius * ::cos(pieRadian_),
-                            center.y() + maxRadius * ::sin(pieRadian_) };
+                           center.y() + maxRadius * ::sin(pieRadian_) };
         qp.drawEllipse(piePos, radius, radius);
         if (pieRadian_ != 0) {
-            QPointF piePos = { center.x() + maxRadius * ::cos(0),
-                            center.y() + maxRadius * ::sin(0) };
+            piePos = { center.x() + maxRadius * ::cos(0),
+                       center.y() + maxRadius * ::sin(0) };
             qp.drawEllipse(piePos, radius, radius);
         }
 
@@ -569,9 +568,9 @@ void UiRoiCircle::paint(QPainter &qp, bool isDrawHotSpot) {
     bool isFirst = true;
     for (const std::shared_ptr<Roi> &roi : rois) {
         // (优化) 借用下本对象，临时替换克隆对象的数据
-        auto layerTool = this->data_;
+        std::shared_ptr<LayerTool> layerTool = this->data_;
         this->data_ = roi;
-        OnScopeExit onScopeExit([&] {this->data_ = layerTool; });
+        OnScopeExit onScopeExit([&] { this->data_ = layerTool; });
 
         // 绘画本组roi
         roi->isFirstInArray_ = isFirst;
@@ -581,7 +580,6 @@ void UiRoiCircle::paint(QPainter &qp, bool isDrawHotSpot) {
         isFirst = false;
     }
 }
-
 
 bool UiRoiCircle::Impl::isOnHotSpot_rotate(const QPointF &pos) const {
     const auto &data = data_;

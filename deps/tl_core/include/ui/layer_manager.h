@@ -32,13 +32,13 @@ public:
     void runInitialize(UiLayerTool *layerTool); // 运行UiLayerTool初始状态机
     void runEdit(UiLayerTool *layerTool);       // 运行UiLayerTool编辑状态机
 
-    QWidget *widget() const;                    // 获取所属窗口（widget_ 和 painter_ 二选一）
-    QPainter *painter() const;                  // 获取绘图对象（widget_ 和 painter_ 二选一）
+    QWidget *widget() const;                    // 获取所属窗口(widget_ 和 painter_ 二选一)
+    QPainter *painter() const;                  // 获取绘图对象(widget_ 和 painter_ 二选一)
 
     std::shared_ptr<Image> getImage() const;    // 获取所属窗口当前的图片
     QSizeF imageSize() const;                   // 图像分辨率
     double imageZoom() const;                   // 图像放大倍数
-    QPointF imageZoomCenter() const;            // 图像放大区域中心在整体图像的位置（比例 0 - 1）
+    QPointF imageZoomCenter() const;            // 图像放大区域中心在整体图像的位置(比例 0 - 1)
     QSizeF widgetSize() const;                  // 绘图区域的大小
 
     // 窗口坐标转成图像坐标

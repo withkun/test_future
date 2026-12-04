@@ -48,12 +48,14 @@ struct UiRoiLine : public UiRoi {
 public:
     UiRoiLine(const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiLine();
+
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
 
     // 运行状态机
     virtual promise::Promise runInitialize() override; // 初始状态，自由绘制
     virtual promise::Promise runEdit() override;       // 绘制完可编辑状态
+
     promise::Promise runMove(const QPointF &startPos); // 移动状态
 
     // 尺寸拉伸状态

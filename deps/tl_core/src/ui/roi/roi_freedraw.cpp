@@ -25,14 +25,14 @@ class UiRoiFreeDraw::Impl {
 public:
     Impl(UiRoiFreeDraw *thiz) : thiz_(thiz) {}
 
-    UiRoiFreeDraw                   *thiz_;
-    std::shared_ptr<RoiFreeDraw>     data_;         // 数据对象
-    std::shared_ptr<QPointF>         movingPoint_;  // 初始移动中（尚未确定的顶点）
-    std::shared_ptr<QRectF>          textRect_;     // 文本显示的位置
-    EventHolder                      eventHolder_;  // 数据绑定句柄
-    bool                             isPolyline_;   // 是否为闭合范围
+    UiRoiFreeDraw                  *thiz_;
+    std::shared_ptr<RoiFreeDraw>    data_;              // 数据对象
+    std::shared_ptr<QPointF>        movingPoint_;       // 初始移动中(尚未确定的顶点)
+    std::shared_ptr<QRectF>         textRect_;          // 文本显示的位置
+    EventHolder                     eventHolder_;       // 数据绑定句柄
+    bool                            isPolyline_{false}; // 是否为闭合范围
 
-    int moveType_ = 0;   //0-整体移动所有点   1-以质心旋转所有点
+    int                             moveType_{0};       //0-整体移动所有点   1-以质心旋转所有点
 
     bool isOnHotSpot_text(const QPointF &pos) const;        // 落入标签文字上
     bool isOnCorner(const QPointF &pos, size_t *cornerIndex) const;
@@ -47,8 +47,6 @@ public:
     void rotatePolygon(const std::vector<cv::Point2f>& polygon, const cv::Point2f& center, float angleDeg, std::vector<QPointF> &dstpolygon);
 };
 
-
-
 static void roiInitTable(RoiFreeDraw *roi) {
     roi->cfgTable_->push_back({ "points", &roi->points_ });
 }
@@ -56,8 +54,7 @@ static void roiInitTable(RoiFreeDraw *roi) {
 RoiFreeDraw::RoiFreeDraw(const std::string &roiType)
     : Roi(roiType, Roi::kImageArea) {
 
-    if (roiType != "polygon"
-        && roiType != "polyline")
+    if (roiType != "polygon" && roiType != "polyline")
         throw std::runtime_error("roiType not supported");
 
     roiInitTable(this);
@@ -71,8 +68,8 @@ RoiFreeDraw::RoiFreeDraw(const RoiFreeDraw &right)
 
 cv::RotatedRect RoiFreeDraw::minAreaRect() const {
     std::vector<cv::Point2f> points{ points_.begin(), points_.end() };
-    if (points.size() == 0)
-        return cv::RotatedRect();
+    if (points.empty())
+        return {};
     cv::RotatedRect rotateRect = cv::minAreaRect(points);
     return rotateRect;
 }
@@ -484,10 +481,10 @@ void UiRoiFreeDraw::paint(QPainter &qp, bool isDrawHotSpot) {
 
     bool isFirst = true;
     for (const std::shared_ptr<Roi> &roi : rois) {
-        // (优化) 借用下本对象，临时替换克隆对象的数据
-        auto layerTool = this->data_;
+        // (优化) 借用下本对象, 临时替换克隆对象的数据
+        std::shared_ptr<LayerTool> layerTool = this->data_;
         this->data_ = roi;
-        OnScopeExit onScopeExit([&] {this->data_ = layerTool; });
+        OnScopeExit onScopeExit([&] { this->data_ = layerTool; });
 
         // 绘画本组roi
         roi->isFirstInArray_ = isFirst;
@@ -556,11 +553,12 @@ bool UiRoiFreeDraw::Impl::isOnCorner(const QPointF &pos, size_t *cornerIndex) co
 bool UiRoiFreeDraw::Impl::isOnBorder(const QPointF & pos, size_t *startIndex, size_t *endIndex) const {
     const auto &data = this->data_;
 
-    int size = (int)data->points_.size();
-    if (this->isPolyline_) --size; // 不封闭区间，最后一个点不检测
+    size_t size = data->points_.size();
+    if (size < 3) return false;     // 有效图形至少三个点.
+    if (this->isPolyline_) --size;  // 不封闭区间, 最后一个点不检测
 
     double halfBorder = thiz_->widgetToImage(ROI_MASK_MARGIN + ROI_LINE_WIDTH / 2);
-    for (int i = 0; i < size; ++i) {
+    for (size_t i = 0; i < size; ++i) {
         // 由两个点构造一个线段区域
         const cv::Point2f &start = data->points_[i];
         const cv::Point2f &end = data->points_[(i + 1) % data->points_.size()];

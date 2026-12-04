@@ -53,14 +53,16 @@ struct UiRoiRectangle : public UiRoi {
 public:
     UiRoiRectangle(const std::string &roiType, const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiRectangle();
+
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
 
     // 运行状态机
     promise::Promise runInitialize() override;         // 初始状态，自由绘制
     promise::Promise runEdit() override;               // 绘制完可编辑状态
-    promise::Promise runRotate();                      // 旋转状态
+
     promise::Promise runMove();                        // 移动状态
+    promise::Promise runRotate();                      // 旋转状态
     promise::Promise runResize(Qt::WindowFrameSection edge, const Qt::CursorShape &mouseDirection);   // 尺寸拉伸状态
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override; // 右键菜单
 
@@ -69,7 +71,5 @@ private:
     class Impl;
     std::unique_ptr<Impl> impl_;
 };
-
-
 #endif
 

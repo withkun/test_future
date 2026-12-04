@@ -29,12 +29,12 @@ class UiRoiRectangle::Impl {
 public:
     Impl(UiRoiRectangle *thiz) : thiz_(thiz) { }
 
-    UiRoiRectangle                   *thiz_;
-    std::shared_ptr<RoiRectangle>     data_;               // 数据对象
-    bool                              isStraightenRect_;   // 是否为正交矩形
-    std::shared_ptr<QPointF>          movingStartPoint_;   // 初始移动起点
-    std::shared_ptr<QRectF>           textRect_;           // 文本显示的位置
-    EventHolder                       eventHolder_;        // 数据绑定句柄
+    UiRoiRectangle                     *thiz_;
+    std::shared_ptr<RoiRectangle>       data_;                      // 数据对象
+    bool                                isStraightenRect_{false};   // 是否为正交矩形
+    std::shared_ptr<QPointF>            movingStartPoint_;          // 初始移动起点
+    std::shared_ptr<QRectF>             textRect_;                  // 文本显示的位置
+    EventHolder                         eventHolder_;               // 数据绑定句柄
 
     bool isOnHotSpot_rotate(const QPointF &pos) const;     // 落入旋转柄上
     bool isOnHotSpot_text(const QPointF &pos) const;       // 落入标签文字上

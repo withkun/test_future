@@ -24,11 +24,12 @@ AP_REGISTRATION{
 class UiRoiLine::Impl {
 public:
     Impl(UiRoiLine *thiz) : thiz_(thiz) {}
-    UiRoiLine *thiz_;
-    std::shared_ptr<RoiLine>       data_;               // 数据对象
-    std::shared_ptr<QPointF>       movingStartPoint_;   // 初始移动起点
-    std::shared_ptr<QRectF>        textRect_;           // 文本显示的位置
-    EventHolder                    eventHolder_;        // 数据绑定句柄
+
+    UiRoiLine                      *thiz_;
+    std::shared_ptr<RoiLine>        data_;                      // 数据对象
+    std::shared_ptr<QPointF>        movingStartPoint_;          // 初始移动起点
+    std::shared_ptr<QRectF>         textRect_;                  // 文本显示的位置
+    EventHolder                     eventHolder_;               // 数据绑定句柄
 
     bool isOnHotSpot_text(const QPointF &pos) const;    // 落入标签文字上
     bool isOnHotSpot_start(const QPointF &pos) const;

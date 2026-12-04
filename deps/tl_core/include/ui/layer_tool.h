@@ -63,11 +63,11 @@ public:
     // 检测在 LayerManager 管理器中是否有效
     bool isValid() const;
 
-    std::string                 layerName_;    // 可视对象所属层
-    std::weak_ptr<LayerManager> layerManager_; // 可视对象层管理器
-    std::shared_ptr<LayerTool>  data_;         // 数据对象
-    bool                        isFocused_;    // 是否为焦点对象
-    bool                        isReadonly_;   // 是否为只读
+    std::string                 layerName_;         // 可视对象所属层
+    std::weak_ptr<LayerManager> layerManager_;      // 可视对象层管理器
+    std::shared_ptr<LayerTool>  data_;              // 数据对象
+    bool                        isFocused_{false};  // 是否为焦点对象
+    bool                        isReadonly_{false}; // 是否为只读
 
     // 判断点是否落在本对象（感兴趣的区域）上面
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) = 0;
@@ -83,14 +83,17 @@ public:
     // 运行状态机
     virtual promise::Promise runInitialize() = 0; // 初始绘制状态
     virtual promise::Promise runEdit() = 0;       // 绘制完可修改编辑状态
+
     // 默认的右键菜单
     using FnAddMenu = std::function<void(QAction *, const std::function<promise::Promise()> &)>;
     virtual promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) = 0; // 进入右键菜单
-    virtual promise::Promise runSetColor(const QPointF &mousePos, int index = 0);
+    virtual promise::Promise runSetColor(const QPointF &mousePos, int index);
     virtual promise::Promise runDispText(const QStringList &texts);
-    virtual void setAutoColor(int index = 0);
+    virtual void setAutoColor(int index);
+
     // 获取本对象的颜色组的名字，默认为空，则使用唯一的颜色组
     virtual std::vector<std::pair<std::string, int>> getColorNames() const;
+
     // 覆盖一个窗体并显示关闭，该窗体鼠标移动即退出（一个workaround）
     promise::Promise runWorkaroundMaskCursor(const QCursor &cursor);
 

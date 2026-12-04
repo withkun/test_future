@@ -49,6 +49,7 @@ struct UiRoiFreeDraw : public UiRoi {
 public:
     UiRoiFreeDraw(const std::string &roiType, const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiFreeDraw();
+
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
 

@@ -64,7 +64,7 @@ const std::vector<RoiFactory> &UiRoi::getRoiFactory() {
             []() { return std::make_shared<RoiEllipse>(); },
             [](const std::shared_ptr<Roi> &roi) { return std::dynamic_pointer_cast<UiRoi>(std::make_shared<UiRoiEllipse>(roi)); }
         },
-        { // freedraw 封闭连接线（同polygon，兼容性保留）
+        { // freedraw 封闭连接线(同polygon, 兼容性保留)
             "freedraw", QObject::tr("FreeDraw"), ":/icons/roi_polygon.png",
             []() { return std::make_shared<RoiFreeDraw>("polygon"); },
             [](const std::shared_ptr<Roi> &roi) { return std::dynamic_pointer_cast<UiRoi>(std::make_shared<UiRoiFreeDraw>("polygon", roi)); }
@@ -79,7 +79,7 @@ const std::vector<RoiFactory> &UiRoi::getRoiFactory() {
         },
         { "line", QObject::tr("Line"), ":/icons/roi_line.png",
             []() { return std::make_shared<RoiLine>(); },
-            [](const std::shared_ptr<Roi> &roi) { return std::dynamic_pointer_cast<UiRoiLine>(std::make_shared<UiRoiLine>(roi)); }
+            [](const std::shared_ptr<Roi> &roi) { return std::dynamic_pointer_cast<UiRoi>(std::make_shared<UiRoiLine>(roi)); }
         },
         { "label_area", QObject::tr("LabelArea"), ":/icons/roi_labelarea.png",
             []() { return std::make_shared<RoiLabelArea>(); },
@@ -138,7 +138,7 @@ std::shared_ptr<UiRoi> UiRoi::newInstanceBy(const std::shared_ptr<LayerManager> 
     uiRoi->isReadonly_ = isReadonly;
     uiRoi->setLayerManager(layerManager);
 
-    // 强制层设为显示（即使该层已经隐藏）
+    // 强制层设为显示(即使该层已经隐藏)
     //layerManager->hiddenLayers_.remove(layerName); // 移到用户界面添加时才显示
 
     return uiRoi;
@@ -157,7 +157,6 @@ std::shared_ptr<UiRoi> UiRoi::newInstance(const std::shared_ptr<LayerManager> &l
 }
 
 promise::Promise UiRoi::runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) {
-    (void)mousePos;
 
     std::weak_ptr<Roi> wData = std::dynamic_pointer_cast<Roi>(this->data_);
     return promise::delay(0).then(PM_LOC, [=] {
@@ -308,14 +307,14 @@ promise::Promise UiRoi::runModifyText(const QPointF &mousePos) {
     edit->resize(150, 28);
     const QSize &size = edit->size();
     QPointF pos = { mousePos.x() - size.width() / 2,
-                   mousePos.y() - size.height() / 2 };
+                    mousePos.y() - size.height() / 2 };
 
     edit->move(pos.toPoint());
     edit->setFocus();
     edit->show();
 
     // 保存编辑结果
-    auto saveText = [=]() {
+    const auto saveText = [=]() {
         auto onScopeExit = roi->text_.scopedTriggerSource(Widget::kFromConfigRois);
         roi->text_ = edit->text().toStdString();
     };
@@ -354,7 +353,6 @@ std::shared_ptr<Roi> UiRoi::getData() const {
     return std::dynamic_pointer_cast<Roi>(data_);
 }
 
-
 // 绑定到姿态变量
 void UiRoi::newRelativeVarBrowser(QMenu *menuRelativeTo) {
     const std::shared_ptr<Widget> &widget = getRelativeWidget(this->widget());
@@ -371,15 +369,4 @@ void UiRoi::newRelativeVarBrowser(QMenu *menuRelativeTo) {
         {},
         excludeVariablePrefix // 不显示本组件的变量
     );
-
-#if 0  // 不修了，此函数已经不再使用
-    VarTreeBrowser::connect(varTreeBrowser, &VarTreeBrowser::clicked, [=] {
-        // 菜单阻挡视线，把菜单藏起来，放到 VarTreeBrowser 下面
-        QWidget *menu = menuRelativeTo->parentWidget();
-        QPoint pos = varTreeBrowser->pos();
-        pos = varTreeBrowser->mapToGlobal(pos);
-        QPoint menuPos = { pos.x(), pos.y() };
-        menu->move(menuPos);
-    });
-#endif
 }

@@ -60,20 +60,23 @@ struct UiRoiCircle : public UiRoi {
 public:
     UiRoiCircle(const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiCircle();
+
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
 
     // 运行状态机
     virtual promise::Promise runInitialize() override; // 初始状态，自由绘制
     virtual promise::Promise runEdit() override;       // 绘制完可编辑状态
-    promise::Promise runRotate();                      // 旋转状态
+
     promise::Promise runMove();                        // 移动状态
+    promise::Promise runRotate();                      // 旋转状态
 
     // 尺寸拉伸状态
     // 参数 mouseDirection:  鼠标所在位置的方向
     //      isOnOuterBorder: true, 拉伸外圈, false, 拉伸外圈
     promise::Promise runResize(const Qt::CursorShape &mouseDirection, bool isOnOuterBorder);
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override; // 右键菜单
+
 private:
     friend struct EXPORTED RoiCircle;
     class Impl;

@@ -459,8 +459,6 @@ promise::Promise LayerManager::listenEvents(
     });
 }
 
-
-
 void LayerManager::clearInitialingTask() {
     impl_->initializingTask_.clear();
 }
@@ -975,9 +973,6 @@ bool LayerManager::isLayerDisabled(const std::string &layerName) const {
 bool LayerManager::isLayerToolDisabled(const UiLayerTool *layerTool) const {
     return isLayerDisabled(layerTool->layerName_);
 }
-
-
-
 
 // 参数中任一任务状态达成时，reject第二个参数promise2nd中的所有任务
 void raceAndReject2nd(const promise::DeferLoop &loop, const std::initializer_list<promise::Promise> &promise2nd) {

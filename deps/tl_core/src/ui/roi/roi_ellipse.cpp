@@ -27,16 +27,17 @@ AP_REGISTRATION{
 class UiRoiEllipse::Impl {
 public:
     Impl(UiRoiEllipse *thiz) : thiz_(thiz) {}
-    UiRoiEllipse *thiz_;
-    std::shared_ptr<RoiEllipse>      data_;               // 数据对象
-    std::shared_ptr<QPointF>         movingStartPoint_;   // 初始移动起点
-    std::shared_ptr<QRectF>          textRect_;           // 文本显示的位置
-    EventHolder                      eventHolder_;        // 数据绑定句柄
+
+    UiRoiEllipse                   *thiz_;
+    std::shared_ptr<RoiEllipse>     data_;                  // 数据对象
+    std::shared_ptr<QPointF>        movingStartPoint_;      // 初始移动起点
+    std::shared_ptr<QRectF>         textRect_;              // 文本显示的位置
+    EventHolder                     eventHolder_;           // 数据绑定句柄
 
     bool isOnHotSpot_text(const QPointF &pos) const;        // 是否落入标签文字上
     bool isOnHotSpot_rotate(const QPointF &pos) const;
     bool isOnHotSpot_center(const QPointF &pos) const;
-    bool isOnBorder(const QPointF &pos, float *angle) const;
+    bool isOnBorder(const QPointF &pos, float *radian) const;
 
     void showPosition();
 };

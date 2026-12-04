@@ -50,6 +50,7 @@ struct UiRoiEllipse : public UiRoi {
 public:
     UiRoiEllipse(const std::shared_ptr<Roi> &roi);
     virtual ~UiRoiEllipse();
+
     virtual bool isOnObject(const QPointF &pos, Qt::CursorShape &mouseDirection) override;
     virtual void paint(QPainter &qp, bool isDrawHotSpot) override;
 
@@ -66,7 +67,5 @@ private:
     class Impl;
     std::unique_ptr<Impl> impl_;
 };
-
-
 #endif
 

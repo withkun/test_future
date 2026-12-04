@@ -90,14 +90,12 @@ public:
                                               bool isRefRoi,
                                               bool isReadonly);
 
+    std::shared_ptr<Roi> getData() const;
+
     promise::Promise runContextMenu(const QPointF &mousePos, const std::function<void(QMenu *, const FnAddMenu &)> &onMenuCreated) override;
     virtual promise::Promise runModifyText(const QPointF &mousePos);
 
-    std::shared_ptr<Roi> getData() const;
-
-    std::string               roiType_;    // roi类型
-    //bool                      isReadonly_; // 是否为只读
-    //bool                      isRefRoi_;   // 是否为引用roi
+    std::string             roiType_;    // roi类型
 
 protected:
     void newRelativeVarBrowser(QMenu *menuRelativeTo);

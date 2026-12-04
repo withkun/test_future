@@ -93,11 +93,7 @@ std::vector<std::pair<std::string, int>> UiLayerTool::getColorNames() const {
 
 
 UiLayerTool::UiLayerTool(std::shared_ptr<LayerTool> data)
-    : BindingData(LOC)
-    , layerManager_()
-    , data_(data)
-    , isFocused_(false)
-    , isReadonly_(false) {
+    : BindingData(LOC), data_(data) {
 }
 
 UiLayerTool::~UiLayerTool() {
@@ -459,7 +455,7 @@ promise::Promise UiLayerTool::runWorkaroundMaskCursor(const QCursor &cursor) {
     };
     auto waitMouseMove = promise::waitEvent(maskWidget, QEvent::MouseMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
     auto waitHoverMove = promise::waitEvent(maskWidget, QEvent::HoverMove).then(PM_LOC, onFinish).fail(PM_LOC, onFail);
-    return promise::raceAndReject(PM_LOC, { waitMouseMove, waitMouseMove });
+    return promise::raceAndReject(PM_LOC, { waitMouseMove, waitHoverMove });
 }
 
 QWidget *UiLayerTool::widget() const {
